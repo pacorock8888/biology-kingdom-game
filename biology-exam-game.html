@@ -1,0 +1,1929 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>五界生物探險隊</title>
+  <style>
+    :root {
+      --ink: #18241f;
+      --muted: #60706a;
+      --line: #d7e2dd;
+      --paper: #edf6f2;
+      --panel: #ffffff;
+      --leaf: #267d58;
+      --leaf-dark: #174f3a;
+      --mint: #dff2e6;
+      --sun: #f2b845;
+      --amber: #fff4d7;
+      --blue: #327f9a;
+      --violet: #6d6bb8;
+      --red: #c84f48;
+      --soft-red: #fff0ee;
+      --shadow: 0 24px 70px rgba(18, 47, 37, .14);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(120deg, rgba(38, 125, 88, .12), transparent 34%),
+        linear-gradient(260deg, rgba(50, 127, 154, .12), transparent 36%),
+        linear-gradient(180deg, #f2f8f4 0%, #fbfcf8 48%, #eef6f2 100%);
+      line-height: 1.55;
+      transition: background-color .2s ease;
+    }
+
+    body.flash-good { animation: goodFlash .42s ease; }
+    body.flash-bad { animation: badFlash .42s ease; }
+    body.time-alert { animation: timePulse .85s ease-in-out infinite; }
+
+    @keyframes goodFlash {
+      0%, 100% { filter: none; }
+      45% { filter: saturate(1.25) brightness(1.03); }
+    }
+
+    @keyframes badFlash {
+      0%, 100% { filter: none; }
+      45% { filter: sepia(.12) saturate(1.35); }
+    }
+
+    @keyframes timePulse {
+      0%, 100% { box-shadow: inset 0 0 0 rgba(200, 79, 72, 0); }
+      50% { box-shadow: inset 0 0 0 8px rgba(200, 79, 72, .16); }
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    aside {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(18, 67, 49, .96), rgba(30, 102, 77, .9)),
+        linear-gradient(135deg, rgba(244,184,68,.2), transparent 32%),
+        linear-gradient(250deg, rgba(50,127,154,.22), transparent 36%);
+      color: #f8fff9;
+      min-height: 188px;
+      padding: 26px clamp(18px, 4vw, 48px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    aside::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size: 34px 34px;
+      z-index: 0;
+    }
+
+    aside > * { position: relative; z-index: 1; }
+
+    .brand strong {
+      display: block;
+      font-size: 33px;
+      line-height: 1.08;
+      letter-spacing: 0;
+      margin-bottom: 8px;
+    }
+
+    .brand span,
+    .side-note {
+      color: rgba(248, 255, 249, .82);
+      font-size: 14px;
+    }
+
+    .side-note {
+      max-width: 460px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      background: rgba(255,255,255,.1);
+      backdrop-filter: blur(10px);
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: -56px auto 0;
+      padding: 0 0 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: rgba(255,255,255,.9);
+      border: 1px solid rgba(215,226,221,.9);
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      min-width: 96px;
+      box-shadow: 0 10px 24px rgba(27, 52, 42, .07);
+      backdrop-filter: blur(10px);
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .stat strong {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .stat.time-low {
+      border-color: #efb1aa;
+      background: #fff2ef;
+      color: var(--red);
+    }
+
+    .hearts {
+      color: var(--red);
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .hero-panel,
+    .game-panel,
+    .result-panel {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.96), rgba(246,253,249,.92)),
+        linear-gradient(120deg, rgba(38,125,88,.12), transparent 38%),
+        linear-gradient(280deg, rgba(50,127,154,.12), transparent 36%);
+      border: 1px solid rgba(204,222,213,.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(22px, 4vw, 42px);
+    }
+
+    .hero-panel {
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.98), rgba(246,253,249,.95)),
+        linear-gradient(90deg, rgba(38,125,88,.12), transparent 48%),
+        linear-gradient(300deg, rgba(50,127,154,.16), transparent 42%);
+    }
+
+    .hero-panel::before,
+    .game-panel::before,
+    .result-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 7px;
+      background: linear-gradient(90deg, var(--leaf), var(--blue), var(--sun));
+    }
+
+    .hero-panel::after {
+      content: "五界任務";
+      position: absolute;
+      right: 24px;
+      top: 24px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #173527;
+      color: #f8fff9;
+      font-weight: 900;
+      box-shadow: 0 12px 24px rgba(23,53,39,.22);
+    }
+
+    .hero-intro {
+      display: block;
+      padding-right: 88px;
+      margin-bottom: 26px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      border: 1px solid rgba(38,125,88,.18);
+      background: rgba(223,242,230,.72);
+      color: var(--leaf-dark);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-weight: 900;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .hero-copy {
+      max-width: 820px;
+      font-size: 17px;
+    }
+
+    .bio-ribbon {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .bio-ribbon span {
+      border: 1px solid rgba(38,125,88,.18);
+      background: rgba(255,255,255,.74);
+      color: #24483a;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .selection-panel {
+      display: grid;
+      gap: 22px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(203, 220, 211, .8);
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 12px;
+      color: #24483a;
+      font-size: 15px;
+      font-weight: 950;
+    }
+
+    .section-label::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--leaf), var(--blue));
+      box-shadow: 0 0 0 5px rgba(38,125,88,.1);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(36px, 5vw, 68px);
+      line-height: 1.04;
+      letter-spacing: 0;
+      max-width: 900px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: clamp(26px, 3vw, 40px);
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+
+    .mode-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .mode-strip span {
+      border: 1px solid var(--line);
+      background: rgba(249,252,249,.88);
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: var(--leaf-dark);
+      font-weight: 750;
+      font-size: 14px;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 0;
+    }
+
+    .practice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 0;
+    }
+
+    .practice-card {
+      text-align: left;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.98), rgba(245,250,247,.98));
+      border: 1px solid rgba(202, 220, 211, .95);
+      border-radius: var(--radius);
+      padding: 19px;
+      min-height: 146px;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .practice-card:hover,
+    .practice-card.selected {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+      box-shadow: 0 16px 32px rgba(50, 127, 154, .16);
+    }
+
+    .practice-card.selected {
+      background: linear-gradient(180deg, #ffffff, #eef8f9);
+    }
+
+    .practice-card strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 22px;
+    }
+
+    .practice-card small {
+      display: block;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .level-card {
+      text-align: left;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.98), rgba(246,251,246,.96));
+      border: 1px solid rgba(202, 220, 211, .95);
+      border-radius: var(--radius);
+      padding: 19px;
+      min-height: 146px;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .level-card:hover,
+    .level-card.selected {
+      transform: translateY(-2px);
+      border-color: var(--leaf);
+      box-shadow: 0 14px 28px rgba(47, 125, 83, .16);
+    }
+
+    .level-card.selected {
+      background: linear-gradient(180deg, #ffffff, #eef9f1);
+    }
+
+    .level-card strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 22px;
+    }
+
+    .level-card small {
+      display: block;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .controls {
+      margin-top: 6px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .primary,
+    .secondary {
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      min-height: 48px;
+      font-weight: 850;
+      border: 0;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--leaf), var(--blue));
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(47,125,83,.24);
+    }
+
+    .primary:hover { filter: brightness(.94); }
+
+    .secondary {
+      background: #edf4ef;
+      color: var(--leaf-dark);
+      border: 1px solid #cddbd2;
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      color: var(--muted);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .chapter {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #eaf6ee;
+      color: var(--leaf-dark);
+      font-weight: 850;
+      font-size: 14px;
+    }
+
+    .question {
+      font-size: clamp(24px, 3vw, 38px);
+      line-height: 1.28;
+      margin: 0 0 18px;
+      letter-spacing: 0;
+    }
+
+    .visual-question {
+      display: grid;
+      grid-template-columns: minmax(180px, 320px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+      margin: 12px 0 18px;
+    }
+
+    .bio-visual {
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: linear-gradient(160deg, #f8fff9, #edf7f3);
+    }
+
+    .bio-visual svg {
+      width: min(82%, 260px);
+      height: auto;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .option,
+    .match-card {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: #fbfdfb;
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      min-height: 66px;
+      font-weight: 780;
+      transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+    }
+
+    .option:hover:not(:disabled),
+    .match-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--blue);
+      box-shadow: 0 10px 20px rgba(76, 141, 164, .12);
+    }
+
+    .option:disabled,
+    .match-card:disabled {
+      cursor: default;
+      opacity: .9;
+    }
+
+    .option.correct,
+    .match-card.correct {
+      border-color: var(--leaf);
+      background: var(--mint);
+    }
+
+    .option.wrong,
+    .match-card.wrong {
+      border-color: var(--red);
+      background: var(--soft-red);
+    }
+
+    .match-board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .match-column {
+      display: grid;
+      gap: 10px;
+    }
+
+    .match-title {
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .match-card.selected {
+      border-color: var(--sun);
+      background: var(--amber);
+      box-shadow: 0 10px 20px rgba(244,184,68,.16);
+    }
+
+    .match-card.done {
+      opacity: .62;
+      pointer-events: none;
+    }
+
+    .sort-board {
+      display: grid;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .sort-zones {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .sort-zone {
+      border: 1px dashed #aac7b5;
+      background: #f2faf4;
+      border-radius: var(--radius);
+      min-height: 116px;
+      padding: 12px;
+      text-align: left;
+    }
+
+    .sort-zone:hover {
+      border-color: var(--blue);
+      box-shadow: 0 8px 18px rgba(76, 141, 164, .1);
+    }
+
+    .sort-zone strong {
+      display: block;
+      color: var(--leaf-dark);
+      margin-bottom: 8px;
+    }
+
+    .sort-drop-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .sort-pill {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 8px;
+      font-size: 13px;
+    }
+
+    .sort-pill.correct {
+      border-color: var(--leaf);
+      background: var(--mint);
+    }
+
+    .sort-pill.wrong {
+      border-color: var(--red);
+      background: var(--soft-red);
+    }
+
+    .sort-items {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sort-card {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: var(--radius);
+      min-height: 52px;
+      padding: 10px 12px;
+      font-weight: 780;
+      text-align: center;
+    }
+
+    .sort-card.selected {
+      border-color: var(--sun);
+      background: var(--amber);
+      box-shadow: 0 10px 20px rgba(244,184,68,.16);
+    }
+
+    .sort-card.done {
+      opacity: .35;
+      pointer-events: none;
+    }
+
+    .sort-card.wrong {
+      border-color: var(--red);
+      background: var(--soft-red);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .feature-card {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: #fbfdfb;
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      min-height: 62px;
+      font-weight: 780;
+      transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+    }
+
+    .feature-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--blue);
+      box-shadow: 0 10px 20px rgba(76, 141, 164, .12);
+    }
+
+    .feature-card.selected {
+      border-color: var(--sun);
+      background: var(--amber);
+      box-shadow: 0 10px 20px rgba(244,184,68,.16);
+    }
+
+    .feature-card.correct {
+      border-color: var(--leaf);
+      background: var(--mint);
+    }
+
+    .feature-card.wrong {
+      border-color: var(--red);
+      background: var(--soft-red);
+    }
+
+    .feature-card.missed {
+      border-color: var(--leaf);
+      background: #f3fbf5;
+      outline: 2px dashed rgba(47,127,82,.45);
+      outline-offset: -5px;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      padding: 16px;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.good { background: var(--mint); border-color: #b9d8c1; }
+    .feedback.bad { background: var(--soft-red); border-color: #e5bbb6; }
+
+    .feedback strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 18px;
+    }
+
+    .feedback p {
+      margin-bottom: 0;
+      color: #34413d;
+    }
+
+    .progress {
+      height: 10px;
+      border-radius: 999px;
+      background: #e8eee9;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--leaf), var(--blue), var(--sun));
+      transition: width .2s ease;
+    }
+
+    .review-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .review-item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: #fbfdfb;
+    }
+
+    .review-item strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        min-height: 172px;
+        display: grid;
+        align-items: end;
+      }
+      .side-note { display: none; }
+      main {
+        width: min(100% - 24px, 1180px);
+        margin-top: -38px;
+      }
+      .level-grid,
+      .practice-grid,
+      .options,
+      .feature-grid,
+      .sort-zones,
+      .sort-items,
+      .match-board,
+      .visual-question,
+      .hero-intro { grid-template-columns: 1fr; }
+      .hero-intro { padding-right: 0; }
+      .hero-panel::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div>
+        <div class="brand">
+          <strong>五界生物<br>探險隊</strong>
+          <span>從原核生物到動物界，把分類線索收進你的圖鑑。</span>
+        </div>
+      </div>
+
+      <div class="side-note">
+        三種練習模式，搭配限時、生命值與錯題解析。
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="stats">
+          <div class="stat"><span>等級</span><strong id="levelLabel">尚未開始</strong></div>
+          <div class="stat" id="timeBox"><span>時間</span><strong id="timeLabel">--</strong></div>
+          <div class="stat"><span>生命</span><strong id="heartLabel" class="hearts">--</strong></div>
+          <div class="stat"><span>分數</span><strong id="scoreLabel">0</strong></div>
+        </div>
+      </div>
+
+      <section id="startScreen" class="screen active">
+        <div class="hero-panel">
+          <div class="hero-intro">
+            <div>
+              <div class="kicker">生物圖鑑任務啟動</div>
+              <h1>闖進五界生物基地</h1>
+              <p class="hero-copy">挑一個任務模式，把細菌、真菌、植物與動物的分類線索一個個找回來。答錯也會留下提示，下一輪直接補強最容易混淆的地方。</p>
+              <div class="bio-ribbon" aria-hidden="true">
+                <span>原核生物界</span>
+                <span>原生生物界</span>
+                <span>真菌界</span>
+                <span>植物界</span>
+                <span>動物界</span>
+              </div>
+            </div>
+          </div>
+          <div class="selection-panel">
+            <div>
+              <div class="section-label">選擇練習模式</div>
+              <div class="practice-grid" id="modeGrid">
+                <button class="practice-card selected" data-mode="choice">
+                  <strong>選擇題</strong>
+                  <small>100 題庫｜四選一</small>
+                  <p>練判斷、混淆概念與快速反應。</p>
+                </button>
+                <button class="practice-card" data-mode="sort">
+                  <strong>分類歸位</strong>
+                  <small>新版｜多張卡可放同一類</small>
+                  <p>把生物例子或特徵放到正確分類框。</p>
+                </button>
+                <button class="practice-card" data-mode="feature">
+                  <strong>特徵勾選</strong>
+                  <small>30 題庫｜多選判斷</small>
+                  <p>從混淆選項中挑出全部正確特徵。</p>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="section-label">選擇難度</div>
+              <div class="level-grid" id="levelGrid">
+                <button class="level-card selected" data-level="easy">
+                  <strong>初級</strong>
+                  <small>10 題｜每題 30 秒｜3 顆愛心</small>
+                  <p>建立五界與基本分類感。</p>
+                </button>
+                <button class="level-card" data-level="medium">
+                  <strong>中級</strong>
+                  <small>12 題｜每題 20 秒｜3 顆愛心</small>
+                  <p>加入比較題與分類歸位。</p>
+                </button>
+                <button class="level-card" data-level="hard">
+                  <strong>高級</strong>
+                  <small>15 題｜每題 10 秒｜2 顆愛心</small>
+                  <p>混合章節與限時挑戰，考驗反應速度。</p>
+                </button>
+              </div>
+            </div>
+
+            <div class="controls">
+              <button class="primary" id="startBtn">開始遊戲</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="gameScreen" class="screen">
+        <div class="game-panel">
+          <div class="question-meta">
+            <span class="chapter" id="chapterLabel">章節</span>
+            <span id="countLabel">第 1 題</span>
+          </div>
+
+          <div id="visualSlot"></div>
+          <h2 class="question" id="questionText">題目</h2>
+          <div id="answerArea"></div>
+
+          <div id="feedback" class="feedback">
+            <strong id="feedbackTitle"></strong>
+            <p id="feedbackText"></p>
+          </div>
+
+          <div class="controls">
+            <button class="primary hidden" id="nextBtn">下一題</button>
+            <button class="secondary" id="quitBtn">回到選單</button>
+          </div>
+
+          <div class="progress"><span id="progressBar"></span></div>
+        </div>
+      </section>
+
+      <section id="resultScreen" class="screen">
+        <div class="result-panel">
+          <h2 id="resultTitle">本輪完成</h2>
+          <p id="resultSummary"></p>
+          <div class="controls">
+            <button class="primary" id="retryWrongBtn">重練錯題</button>
+            <button class="secondary" id="restartBtn">重新選等級</button>
+          </div>
+          <div id="reviewList" class="review-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const levels = {
+      easy: { label: "初級", count: 10, seconds: 30, hearts: 3, maxDifficulty: 1 },
+      medium: { label: "中級", count: 12, seconds: 20, hearts: 3, maxDifficulty: 2 },
+      hard: { label: "高級", count: 15, seconds: 10, hearts: 2, maxDifficulty: 3 }
+    };
+
+    const encouragements = [
+      "沒關係，這題本來就是常見混淆點。",
+      "差一點，抓到關鍵字就會穩很多。",
+      "很好，現在把這個錯點補起來就賺到分了。",
+      "先不用急，任務重點是找到自己卡住的線索。",
+      "這題錯得有價值，解析看完再遇到就比較不會掉分。"
+    ];
+
+    const visuals = {
+      mushroom: `<svg viewBox="0 0 220 170"><rect width="220" height="170" rx="18" fill="#f7fff8"/><path d="M45 84c3-38 37-58 75-43 29 12 46 40 40 77H42c-2-12-1-23 3-34Z" fill="#d86f56"/><path d="M88 112h45l14 44H74l14-44Z" fill="#f0c48e"/><path d="M79 112c9 12 21 18 36 18 17 0 31-6 43-18" fill="none" stroke="#fff3de" stroke-width="8" stroke-linecap="round"/><circle cx="75" cy="66" r="9" fill="#fff3de"/><circle cx="113" cy="55" r="7" fill="#fff3de"/><circle cx="141" cy="78" r="8" fill="#fff3de"/><text x="110" y="23" text-anchor="middle" fill="#5c3328" font-size="14" font-weight="800">無葉綠體、有菌絲</text></svg>`,
+      fern: `<svg viewBox="0 0 220 170"><rect width="220" height="170" rx="18" fill="#f7fff8"/><path d="M101 146C69 113 66 76 92 47c16-18 41-27 74-25-31 18-45 43-45 70 0 25-6 43-20 54Z" fill="#75b967"/><path d="M99 146c-5-53 14-95 65-124M99 111c-22-6-39-3-56 10M105 88c-20-20-38-30-58-31M119 66c-14-24-23-40-25-56" fill="none" stroke="#2d7f52" stroke-width="7" stroke-linecap="round"/><text x="110" y="24" text-anchor="middle" fill="#244d35" font-size="14" font-weight="800">有維管束、孢子繁殖</text></svg>`,
+      insect: `<svg viewBox="0 0 220 170"><rect width="220" height="170" rx="18" fill="#f7fff8"/><ellipse cx="99" cy="91" rx="43" ry="30" fill="#64a6b9"/><ellipse cx="149" cy="82" rx="23" ry="20" fill="#64a6b9"/><path d="M66 79 31 51M64 97 28 105M91 61 76 28M96 119 75 150M123 62 146 29M122 119 151 145" stroke="#27566a" stroke-width="8" stroke-linecap="round"/><path d="M89 76c13 10 22 24 27 44M113 64c7 20 8 38 1 55" stroke="#f7fff8" stroke-width="4" stroke-linecap="round"/><circle cx="155" cy="78" r="4" fill="#152823"/><text x="110" y="24" text-anchor="middle" fill="#244d35" font-size="14" font-weight="800">分節、外骨骼、附肢</text></svg>`,
+      seed: `<svg viewBox="0 0 220 170"><rect width="220" height="170" rx="18" fill="#f7fff8"/><path d="M85 134c28-22 37-58 22-101C78 56 65 91 85 134Z" fill="#c8a566"/><path d="M112 134c34-18 45-55 34-98-31 20-49 53-34 98Z" fill="#a8c56d"/><path d="M97 136c6-35 20-70 44-102" stroke="#694d23" stroke-width="7" stroke-linecap="round"/><path d="M89 132c-11-28-8-54 9-78" stroke="#fff4d7" stroke-width="5" stroke-linecap="round"/><text x="110" y="24" text-anchor="middle" fill="#244d35" font-size="14" font-weight="800">種子裸露、沒有花</text></svg>`,
+      bacteria: `<svg viewBox="0 0 220 170"><rect width="220" height="170" rx="18" fill="#f7fff8"/><ellipse cx="84" cy="88" rx="45" ry="24" transform="rotate(-24 84 88)" fill="#78b7a6"/><ellipse cx="142" cy="78" rx="34" ry="18" transform="rotate(22 142 78)" fill="#9fcf6b"/><path d="M43 60c-18-9-24-20-17-34M58 124c-16 9-27 19-27 34M143 104c14 14 24 24 43 26M162 63c16-8 27-18 31-34" stroke="#2d7f52" stroke-width="5" stroke-linecap="round"/><circle cx="77" cy="84" r="4" fill="#f7fff8"/><circle cx="94" cy="91" r="4" fill="#f7fff8"/><circle cx="136" cy="75" r="3" fill="#f7fff8"/><text x="110" y="24" text-anchor="middle" fill="#244d35" font-size="14" font-weight="800">無細胞核、單細胞</text></svg>`,
+      algae: `<svg viewBox="0 0 220 170"><rect width="220" height="170" rx="18" fill="#f7fff8"/><path d="M52 137c8-36 11-68 4-104M90 139c-4-42 4-77 29-106M137 139c20-31 27-63 22-98" stroke="#2d7f52" stroke-width="9" stroke-linecap="round"/><path d="M56 74c-16-8-29-8-39 0M91 97c-16-13-34-18-55-15M114 67c17-18 35-27 55-26M142 99c18-9 35-12 51-6" stroke="#81bf70" stroke-width="7" stroke-linecap="round"/><circle cx="176" cy="116" r="10" fill="#79b8ca"/><circle cx="34" cy="111" r="7" fill="#79b8ca"/><text x="110" y="24" text-anchor="middle" fill="#244d35" font-size="14" font-weight="800">自營、藻類</text></svg>`,
+      moss: `<svg viewBox="0 0 220 170"><rect width="220" height="170" rx="18" fill="#f7fff8"/><path d="M34 136h152" stroke="#8d6b42" stroke-width="8" stroke-linecap="round"/><path d="M66 136V82M102 136V69M139 136V88" stroke="#2d7f52" stroke-width="7" stroke-linecap="round"/><ellipse cx="58" cy="93" rx="18" ry="9" fill="#7fbf69"/><ellipse cx="75" cy="84" rx="18" ry="9" fill="#7fbf69"/><ellipse cx="95" cy="80" rx="19" ry="10" fill="#7fbf69"/><ellipse cx="112" cy="68" rx="20" ry="10" fill="#7fbf69"/><ellipse cx="134" cy="98" rx="18" ry="9" fill="#7fbf69"/><ellipse cx="151" cy="88" rx="18" ry="9" fill="#7fbf69"/><text x="110" y="24" text-anchor="middle" fill="#244d35" font-size="14" font-weight="800">無維管束、蘚苔</text></svg>`,
+      flower: `<svg viewBox="0 0 220 170"><rect width="220" height="170" rx="18" fill="#f7fff8"/><path d="M108 142V92" stroke="#2d7f52" stroke-width="8" stroke-linecap="round"/><path d="M108 125c-25-12-42-12-55 2M108 117c24-17 43-20 58-9" stroke="#75b967" stroke-width="8" stroke-linecap="round"/><circle cx="108" cy="72" r="17" fill="#f4b844"/><ellipse cx="108" cy="41" rx="17" ry="25" fill="#e8799a"/><ellipse cx="108" cy="103" rx="17" ry="25" fill="#e8799a"/><ellipse cx="77" cy="72" rx="25" ry="17" fill="#e8799a"/><ellipse cx="139" cy="72" rx="25" ry="17" fill="#e8799a"/><text x="110" y="24" text-anchor="middle" fill="#244d35" font-size="14" font-weight="800">有花、種子包覆</text></svg>`,
+      fish: `<svg viewBox="0 0 220 170"><rect width="220" height="170" rx="18" fill="#f7fff8"/><ellipse cx="105" cy="88" rx="58" ry="31" fill="#5ca7c8"/><path d="M160 88l34-28v56l-34-28Z" fill="#3f879e"/><path d="M78 59 99 28l18 35M84 115l23 28 18-32" fill="#79c1d7"/><path d="M66 78c12 9 12 21 0 30" stroke="#f7fff8" stroke-width="6" stroke-linecap="round"/><circle cx="55" cy="83" r="5" fill="#152823"/><text x="110" y="24" text-anchor="middle" fill="#244d35" font-size="14" font-weight="800">鰓呼吸、外溫</text></svg>`,
+      bird: `<svg viewBox="0 0 220 170"><rect width="220" height="170" rx="18" fill="#f7fff8"/><ellipse cx="104" cy="91" rx="43" ry="30" fill="#d8a056"/><circle cx="143" cy="66" r="22" fill="#d8a056"/><path d="M163 66h31l-28 14Z" fill="#f4b844"/><path d="M82 90c-18 6-34 16-49 31 31 2 58-6 81-25" fill="#8db8c8"/><path d="M101 118v26M127 113v31" stroke="#8d6b42" stroke-width="7" stroke-linecap="round"/><circle cx="151" cy="60" r="4" fill="#152823"/><text x="110" y="24" text-anchor="middle" fill="#244d35" font-size="14" font-weight="800">羽毛、內溫、卵生</text></svg>`,
+      mammal: `<svg viewBox="0 0 220 170"><rect width="220" height="170" rx="18" fill="#f7fff8"/><ellipse cx="111" cy="93" rx="55" ry="32" fill="#b88d67"/><circle cx="64" cy="74" r="25" fill="#b88d67"/><circle cx="49" cy="52" r="10" fill="#8d6b42"/><circle cx="76" cy="51" r="10" fill="#8d6b42"/><path d="M145 78c31-16 49-9 55 21" fill="none" stroke="#8d6b42" stroke-width="8" stroke-linecap="round"/><path d="M85 119v24M126 120v24" stroke="#8d6b42" stroke-width="8" stroke-linecap="round"/><circle cx="56" cy="75" r="4" fill="#152823"/><text x="110" y="24" text-anchor="middle" fill="#244d35" font-size="14" font-weight="800">肺、內溫、哺乳</text></svg>`
+    };
+
+    const questions = [
+      choice("原核生物界", 1, "下列哪一項最能判斷某生物屬於原核生物界？", ["沒有細胞核", "具有維管束", "具有花粉管", "身體有分節"], 0, "原核生物界的重點是沒有細胞核。細菌與藍綠菌都沒有細胞核，但有細胞壁。"),
+      choice("原核生物界", 2, "藍綠菌有葉綠素，為什麼仍不屬於植物界？", ["因為沒有細胞核", "因為沒有細胞壁", "因為是多細胞", "因為有菌絲"], 0, "藍綠菌雖然有葉綠素，但沒有細胞核，屬於原核生物，不是植物界。"),
+      choice("原核生物界", 1, "細菌與藍綠菌共同具有下列哪一項？", ["細胞壁", "細胞核", "維管束", "花"], 0, "細菌與藍綠菌都沒有細胞核，但都有細胞壁。"),
+      choice("原生生物界", 1, "原生生物界若依獲取養分方式分類，藻類主要屬於哪一類？", ["自營", "分解", "異營", "寄生"], 0, "藻類是自營；原生菌類多為分解或異營，原生動物類為異營。"),
+      choice("原生生物界", 2, "下列哪一組是筆記中原生動物類的常見例子？", ["變形蟲、草履蟲、眼蟲", "水黴菌、黏菌", "木耳、靈芝", "松、杉、柏"], 0, "原生動物類常見例子包含變形蟲、草履蟲、眼蟲。"),
+      choice("原生生物界", 1, "昆布、矽藻、石蓴、紫菜在筆記中主要歸在哪一類？", ["藻類", "蕈", "裸子植物", "節肢動物"], 0, "昆布、矽藻、石蓴、紫菜屬於藻類。"),
+      choice("真菌界", 1, "下列哪個特徵最能排除真菌是植物？", ["沒有葉綠體", "有細胞壁", "可行生殖", "有細胞質"], 0, "真菌有細胞壁，但沒有葉綠體，不能像植物一樣行光合作用。"),
+      choice("真菌界", 2, "木耳、靈芝、毒蠅傘在筆記中屬於哪一類？", ["蕈", "黴菌", "酵母菌", "藍綠菌"], 0, "木耳、靈芝、毒蠅傘是蕈類；酵母菌是單細胞真菌。"),
+      choice("真菌界", 1, "黑黴菌、青黴菌在筆記中屬於哪一類？", ["黴菌", "酵母菌", "藍綠菌", "被子植物"], 0, "黑黴菌與青黴菌是黴菌的常見例子，屬於真菌界。"),
+      choice("真菌界", 3, "酵母菌與黴菌、蕈最明顯的差異是什麼？", ["酵母菌多為單細胞", "酵母菌有葉綠體", "酵母菌沒有細胞壁", "酵母菌屬於原核生物"], 0, "酵母菌多為單細胞；黴菌與蕈多為多細胞。"),
+      choice("植物界", 1, "蘚苔、蕨類、裸子、被子植物都共同具有下列哪一項？", ["細胞壁", "花", "花粉管", "維管束"], 0, "植物界四大類都有細胞壁、葉綠體與角質層。"),
+      choice("植物界", 1, "地錢、土馬騌在筆記中屬於哪一類植物？", ["蘚苔", "蕨類", "裸子植物", "被子植物"], 0, "地錢、土馬騌是蘚苔的常見例子。"),
+      choice("植物界", 2, "下列哪一類植物沒有維管束？", ["蘚苔", "蕨類", "裸子植物", "被子植物"], 0, "蘚苔沒有維管束；蕨類、裸子植物、被子植物都有維管束。"),
+      choice("植物界", 2, "松、杉、柏、檜、蘇鐵、銀杏在筆記中屬於哪一類？", ["裸子植物", "被子植物", "蕨類", "蘚苔"], 0, "這些是裸子植物的常見例子。裸子植物有種子，但沒有花。"),
+      choice("植物界", 3, "下列哪一項最能區分裸子植物與被子植物？", ["種子是否被果實包覆", "是否有細胞壁", "是否有葉綠體", "是否有角質層"], 0, "裸子植物種子裸露；被子植物的種子被果實包覆。"),
+      choice("植物界", 3, "單子葉植物與雙子葉植物哪一項配對正確？", ["單子葉平行脈，雙子葉網狀脈", "單子葉軸根，雙子葉鬚根", "單子葉花 4 或 5 倍，雙子葉花 3 倍", "單子葉有菌絲，雙子葉無菌絲"], 0, "單子葉為平行脈、鬚根、花 3 的倍數；雙子葉為網狀脈、軸根、花 4 或 5 的倍數。"),
+      choice("動物界：無脊椎", 1, "動物界中種類最多、身體分節且有外骨骼的是哪一門？", ["節肢動物門", "軟體動物門", "刺絲胞動物門", "棘皮動物門"], 0, "節肢動物門種類最多，身體分節，有口器與外骨骼。"),
+      choice("動物界：無脊椎", 2, "珊瑚、水螅、水母、海葵在筆記中屬於哪一門？", ["刺絲胞動物門", "環節動物門", "軟體動物門", "節肢動物門"], 0, "這些是刺絲胞動物門的常見例子，特徵包含觸手與刺絲胞。"),
+      choice("動物界：無脊椎", 2, "昆蟲、甲殼、蛛形、多足在筆記中都屬於哪一門？", ["節肢動物門", "棘皮動物門", "軟體動物門", "扁形動物門"], 0, "昆蟲綱、甲殼綱、蛛形綱、多足綱都屬於節肢動物門。"),
+      choice("動物界：脊椎", 1, "魚類主要用什麼呼吸？", ["鰓", "肺", "皮膚", "氣管"], 0, "軟骨魚與硬骨魚的呼吸都標示為鰓。"),
+      choice("動物界：脊椎", 2, "兩生類幼體與成體的呼吸方式正確配對是？", ["幼體用鰓，成體用肺", "幼體用肺，成體用鰓", "幼體與成體都只用鰓", "幼體與成體都只用羽毛呼吸"], 0, "兩生類幼體用鰓，成體用肺，皮膚需要保持濕潤。"),
+      choice("動物界：脊椎", 3, "下列哪一組都屬於內溫動物？", ["鳥類、哺乳類", "魚類、兩生類", "爬蟲類、魚類", "兩生類、爬蟲類"], 0, "鳥類與哺乳類為內溫；魚類、兩生類、爬蟲類多為外溫。"),
+      choice("動物界：脊椎", 3, "有胎盤、在母體發育完全後才產出的哺乳類是哪一類？", ["胎盤哺乳類", "卵生哺乳類", "有袋哺乳類", "爬蟲類"], 0, "胎盤哺乳類有胎盤，在母體發育完全後才產出，常見例子包含人類、鯨魚、蝙蝠。"),
+      imageQuestion("圖片辨識：真菌界", 1, "看圖形特徵：這個標本最可能屬於哪一類？", "mushroom", ["蕈", "裸子植物", "藍綠菌", "節肢動物"], 0, "圖中提示為無葉綠體、有菌絲，且外型是蕈類子實體，因此屬於真菌界的蕈。"),
+      imageQuestion("圖片辨識：植物界", 2, "看圖形特徵：有維管束、以孢子繁殖，最接近哪一類植物？", "fern", ["蕨類", "蘚苔", "裸子植物", "被子植物"], 0, "蕨類有維管束，但以孢子繁殖，筆記中的例子包含鐵線蕨、筆筒樹、台灣水韭。"),
+      imageQuestion("圖片辨識：動物界", 2, "看圖形特徵：分節、外骨骼、附肢，最可能是哪一門？", "insect", ["節肢動物門", "刺絲胞動物門", "軟體動物門", "環節動物門"], 0, "分節、外骨骼、附肢是節肢動物門的關鍵特徵。"),
+      imageQuestion("圖片辨識：植物界", 3, "看圖形特徵：種子裸露、沒有花，最可能是哪一類？", "seed", ["裸子植物", "被子植物", "蘚苔", "蕨類"], 0, "裸子植物有種子，但種子裸露且沒有花；松、杉、柏、銀杏都屬於這類。"),
+      matchQuestion("連連看：植物界", 2, "把植物類群與關鍵特徵配對。", [
+        ["蘚苔", "無維管束"],
+        ["蕨類", "有維管束、孢子繁殖"],
+        ["裸子植物", "種子裸露"],
+        ["被子植物", "有花、種子包在果實內"]
+      ], "蘚苔沒有維管束；蕨類有維管束但孢子繁殖；裸子植物種子裸露；被子植物有花且種子被果實包覆。"),
+      matchQuestion("連連看：真菌界", 2, "把真菌類別與常見例子配對。", [
+        ["黴菌", "黑黴菌、青黴菌"],
+        ["蕈", "木耳、靈芝、毒蠅傘"],
+        ["酵母菌", "單細胞、常用於發酵"]
+      ], "黴菌常見黑黴菌、青黴菌；蕈常見木耳、靈芝、毒蠅傘；酵母菌多為單細胞並可用於發酵。"),
+      matchQuestion("連連看：脊椎動物", 3, "把脊椎動物類群與特徵配對。", [
+        ["魚類", "用鰓呼吸"],
+        ["兩生類", "幼體鰓、成體肺"],
+        ["鳥類", "羽毛、內溫、卵生"],
+        ["哺乳類", "胎生或卵生、有乳腺"]
+      ], "魚類用鰓；兩生類幼體鰓成體肺；鳥類有羽毛且內溫；哺乳類有乳腺。"),
+      choice("原核生物界", 2, "下列哪一項是細菌依外型分類的名稱？", ["球菌、桿菌、螺旋菌", "蘚苔、蕨類、裸子", "魚類、兩生類、爬蟲類", "黴菌、蕈、酵母菌"], 0, "筆記中細菌可依外型分為球菌、桿菌、螺旋菌。"),
+      choice("原核生物界", 3, "關於藍綠菌，下列敘述何者正確？", ["有葉綠素但沒有葉綠體", "有細胞核也有葉綠體", "沒有細胞壁", "屬於真菌界"], 0, "藍綠菌有葉綠素可行自營，但沒有葉綠體，也沒有細胞核。"),
+      choice("原生生物界", 2, "水黴菌、黏菌在筆記中比較接近哪一類？", ["原生菌類", "裸子植物", "節肢動物", "胎盤哺乳類"], 0, "筆記中原生菌類常見例子包含水黴菌、黏菌，營養方式偏分解或異營。"),
+      choice("原生生物界", 3, "下列哪一項最能說明原生生物界容易混淆？", ["可能有單細胞也可能有多細胞", "一定都有花", "一定沒有細胞核", "一定都是內溫動物"], 0, "筆記表格中藻類有單細胞也有多細胞，原生生物界需要用細胞核、細胞壁與營養方式一起判斷。"),
+      choice("真菌界", 2, "豆腐乳常用毛黴菌發酵，毛黴菌屬於哪一界？", ["真菌界", "植物界", "動物界", "原核生物界"], 0, "毛黴菌屬於真菌界，真菌有細胞壁、有菌絲，但沒有葉綠體。"),
+      choice("真菌界", 3, "下列哪一組特徵最符合真菌界？", ["有細胞壁、有菌絲、無葉綠體", "無細胞核、有葉綠素、有葉綠體", "有維管束、有花粉管、有胚珠", "有外骨骼、附肢、身體分節"], 0, "真菌界的考點是有細胞壁、常有菌絲、沒有葉綠體，不能當成植物。"),
+      choice("植物界", 2, "蕨類幼葉常呈什麼形狀？", ["捲曲狀", "針狀", "羽毛狀", "球狀"], 0, "筆記中蕨類幼葉呈捲曲狀，成熟葉多呈羽狀複葉。"),
+      choice("植物界", 2, "裸子植物的生殖器官主要是什麼？", ["毬果", "花", "菌絲", "刺絲胞"], 0, "筆記中裸子生殖器官為毬果，且有雌雄之分。"),
+      choice("植物界", 3, "下列哪一組最可能是被子植物的常見例子？", ["玫瑰、朱槿、稻、百合、玉米", "鐵線蕨、筆筒樹、台灣水韭", "地錢、土馬騌", "水螅、水母、海葵"], 0, "玫瑰、朱槿、稻、百合、玉米是被子植物常見例子。"),
+      choice("植物界", 3, "下列哪一項是單子葉植物的特徵？", ["鬚根、平行脈、花 3 的倍數", "軸根、網狀脈、花 4 或 5 的倍數", "有菌絲、沒有葉綠體", "幼體鰓、成體肺"], 0, "單子葉植物常見鬚根、平行脈、花 3 的倍數。"),
+      choice("動物界：無脊椎", 2, "海星、陽燧足、海膽、海參屬於哪一門？", ["棘皮動物門", "軟體動物門", "刺絲胞動物門", "環節動物門"], 0, "筆記中海星、陽燧足、海膽、海參是棘皮動物門，且均為海生。"),
+      choice("動物界：無脊椎", 2, "沙蠶、蚯蚓、水蛭屬於哪一門？", ["環節動物門", "刺絲胞動物門", "節肢動物門", "棘皮動物門"], 0, "環節動物門身體柔軟、分節，每節外型相似，常見沙蠶、蚯蚓、水蛭。"),
+      choice("動物界：無脊椎", 3, "節肢動物中，蝦、蟹、寄居蟹屬於哪一綱？", ["甲殼綱", "蛛形綱", "昆蟲綱", "多足綱"], 0, "筆記中甲殼綱常見蝦、蟹、寄居蟹，第一對步足常特化為螯足。"),
+      choice("動物界：脊椎", 2, "爬蟲類皮膚的主要保水構造是什麼？", ["角質皮膚、鱗片或骨板", "羽毛", "濕潤皮膚", "菌絲"], 0, "爬蟲類具有角質皮膚、鱗片或骨板，可防止水分散失。"),
+      choice("動物界：脊椎", 3, "袋鼠、無尾熊在筆記中屬於哪一類哺乳類？", ["有袋哺乳類", "卵生哺乳類", "胎盤哺乳類", "兩生類"], 0, "袋鼠、無尾熊屬於有袋哺乳類，無胎盤，有育兒袋。"),
+      imageQuestion("圖片辨識：原核生物界", 1, "看圖形特徵：無細胞核、單細胞，最可能屬於哪一界？", "bacteria", ["原核生物界", "植物界", "動物界", "真菌界"], 0, "無細胞核是原核生物界的關鍵判斷點，細菌與藍綠菌都屬於此界。"),
+      imageQuestion("圖片辨識：原生生物界", 1, "看圖形特徵：自營、藻類，最可能屬於哪一群？", "algae", ["藻類", "酵母菌", "昆蟲綱", "胎盤哺乳類"], 0, "藻類是原生生物界中以自營為主的類群，常見昆布、矽藻、石蓴、紫菜。"),
+      imageQuestion("圖片辨識：植物界", 1, "看圖形特徵：無維管束，最可能是哪一類植物？", "moss", ["蘚苔", "蕨類", "裸子植物", "被子植物"], 0, "蘚苔沒有維管束，常見例子包含地錢、土馬騌。"),
+      imageQuestion("圖片辨識：植物界", 2, "看圖形特徵：有花、種子被果實包覆，最可能是哪一類？", "flower", ["被子植物", "裸子植物", "蕨類", "蘚苔"], 0, "被子植物具有花，種子被果實包覆。"),
+      imageQuestion("圖片辨識：脊椎動物", 1, "看圖形特徵：鰓呼吸、外溫，最可能是哪一類？", "fish", ["魚類", "鳥類", "哺乳類", "爬蟲類"], 0, "魚類用鰓呼吸，多為外溫動物。"),
+      imageQuestion("圖片辨識：脊椎動物", 2, "看圖形特徵：羽毛、內溫、卵生，最可能是哪一類？", "bird", ["鳥類", "魚類", "兩生類", "胎盤哺乳類"], 0, "鳥類具有羽毛與翅膀，為內溫且卵生。"),
+      imageQuestion("圖片辨識：脊椎動物", 3, "看圖形特徵：肺呼吸、內溫、哺乳，最可能是哪一類？", "mammal", ["哺乳類", "魚類", "節肢動物門", "蘚苔"], 0, "哺乳類用肺呼吸、為內溫，具有乳腺，是脊椎動物中的重要類群。"),
+      matchQuestion("連連看：原核生物界", 2, "把原核相關概念配對。", [
+        ["細菌共同特徵", "無細胞核、有細胞壁"],
+        ["藍綠菌", "有葉綠素、無葉綠體"],
+        ["球菌、桿菌、螺旋菌", "細菌依外型分類"],
+        ["原核生物界", "地球上最原始的生物"]
+      ], "細菌與藍綠菌都沒有細胞核；藍綠菌有葉綠素但沒有葉綠體；細菌可依外型分為球菌、桿菌、螺旋菌。"),
+      matchQuestion("連連看：原生生物界", 2, "把原生生物類群與營養方式配對。", [
+        ["藻類", "自營"],
+        ["原生菌類", "分解、異營"],
+        ["原生動物類", "異營"],
+        ["變形蟲、草履蟲、眼蟲", "原生動物類常見例子"]
+      ], "原生生物界可依獲取養分方式分為藻類、原生菌類、原生動物類。"),
+      matchQuestion("連連看：無脊椎動物", 3, "把無脊椎動物門與常見例子配對。", [
+        ["刺絲胞動物門", "珊瑚、水螅、水母、海葵"],
+        ["環節動物門", "沙蠶、蚯蚓、水蛭"],
+        ["棘皮動物門", "海星、海膽、海參"],
+        ["節肢動物門", "昆蟲、甲殼、蛛形、多足"]
+      ], "這些例子都來自筆記中的無脊椎動物整理表。"),
+      matchQuestion("連連看：節肢動物", 3, "把節肢動物綱別與例子配對。", [
+        ["昆蟲綱", "跳蚤、衣魚、蒼蠅、蚊子"],
+        ["蛛形綱", "蜘蛛、蠍子、塵蟎"],
+        ["甲殼綱", "蝦、蟹、寄居蟹"],
+        ["多足綱", "馬陸、蜈蚣"]
+      ], "節肢動物門包含昆蟲綱、蛛形綱、甲殼綱、多足綱，是動物界中種類最多的一門。"),
+      matchQuestion("連連看：被子植物", 3, "把單子葉與雙子葉植物特徵配對。", [
+        ["單子葉植物葉脈", "平行脈"],
+        ["雙子葉植物葉脈", "網狀脈"],
+        ["單子葉植物根部", "鬚根"],
+        ["雙子葉植物根部", "軸根"]
+      ], "單子葉植物常見平行脈、鬚根；雙子葉植物常見網狀脈、軸根。")
+    ];
+
+    const choiceBoosters = [
+      ["原核生物界", 1, "下列哪一項是原核生物與真核生物最常用的區分依據？", ["是否有細胞核", "是否會移動", "是否生活在水中", "是否會開花"], "原核生物沒有細胞核；真核生物具有細胞核。"],
+      ["原核生物界", 1, "細菌與藍綠菌的細胞數通常為何？", ["單細胞", "多細胞", "一定是組織", "一定有器官"], "筆記表格中細菌與藍綠菌皆為單細胞。"],
+      ["原核生物界", 2, "哪個組合最能代表原核生物界的常見生物？", ["細菌、藍綠菌", "蘚苔、蕨類", "鳥類、哺乳類", "黴菌、蕈"], "原核生物界的代表是細菌及藍綠菌。"],
+      ["原核生物界", 2, "藍綠菌能自營，主要是因為具有什麼？", ["葉綠素", "花粉管", "菌絲", "外骨骼"], "藍綠菌有葉綠素，但沒有葉綠體。"],
+      ["原生生物界", 1, "藻類在演變上被筆記標示為哪一界的祖先？", ["植物界祖先", "動物界祖先", "菌物界祖先", "節肢動物祖先"], "筆記中藻類的演變欄標示為植物界祖先。"],
+      ["原生生物界", 2, "原生菌類在演變上被筆記標示為哪一界的祖先？", ["菌物界祖先", "植物界祖先", "動物界祖先", "原核生物祖先"], "原生菌類的演變欄標示為菌物界祖先。"],
+      ["原生生物界", 2, "原生動物類在演變上被筆記標示為哪一界的祖先？", ["動物界祖先", "植物界祖先", "菌物界祖先", "被子植物祖先"], "原生動物類的演變欄標示為動物界祖先。"],
+      ["原生生物界", 2, "原生生物界中，哪一類的生物角色主要是生產者？", ["藻類", "原生動物類", "胎盤哺乳類", "節肢動物"], "藻類能自營，扮演生產者角色。"],
+      ["原生生物界", 3, "下列哪組同時包含原生菌類的例子？", ["水黴菌、黏菌", "玫瑰、玉米", "沙蠶、水蛭", "松、柏"], "水黴菌、黏菌是原生菌類常見例子。"],
+      ["真菌界", 1, "真菌界與植物界都可能具有什麼構造？", ["細胞壁", "葉綠體", "花", "維管束"], "真菌與植物都可能有細胞壁，但真菌沒有葉綠體。"],
+      ["真菌界", 2, "下列哪一項是蕈類的常見例子？", ["木耳", "藍綠菌", "草履蟲", "蚯蚓"], "木耳、靈芝、毒蠅傘是蕈類常見例子。"],
+      ["真菌界", 2, "酵母菌常用於哪一類生活應用？", ["發酵", "形成外骨骼", "行鰓呼吸", "形成花粉管"], "酵母菌常用於發酵，也是真菌界的一員。"],
+      ["真菌界", 3, "若題目出現「有細胞壁、沒有葉綠體」，優先應想到哪一界？", ["真菌界", "植物界", "動物界", "原核生物界"], "有細胞壁但沒有葉綠體是區分真菌與植物的重要線索。"],
+      ["植物界", 1, "植物界四大類中，哪一類最簡單、沒有維管束？", ["蘚苔", "蕨類", "裸子植物", "被子植物"], "蘚苔沒有維管束。"],
+      ["植物界", 1, "蕨類與蘚苔相比，蕨類多了什麼構造？", ["維管束", "花", "果實", "胎盤"], "蕨類有維管束，蘚苔沒有維管束。"],
+      ["植物界", 2, "裸子植物與蕨類相比，裸子植物多了什麼？", ["種子", "菌絲", "刺絲胞", "育兒袋"], "裸子植物有種子；蕨類以孢子繁殖。"],
+      ["植物界", 2, "被子植物與裸子植物相比，被子植物多了什麼明顯構造？", ["花", "細胞壁", "角質層", "葉綠體"], "被子植物有花，裸子植物沒有花。"],
+      ["植物界", 2, "鐵線蕨、筆筒樹、台灣水韭屬於哪一類？", ["蕨類", "蘚苔", "裸子植物", "被子植物"], "鐵線蕨、筆筒樹、台灣水韭是蕨類例子。"],
+      ["植物界", 2, "玫瑰、朱槿、稻、百合、玉米屬於哪一類？", ["被子植物", "裸子植物", "蕨類", "蘚苔"], "這些是被子植物常見例子。"],
+      ["植物界", 3, "單子葉植物的花瓣數常為幾的倍數？", ["3 的倍數", "2 的倍數", "4 或 5 的倍數", "一定 7 片"], "單子葉植物花常為 3 的倍數。"],
+      ["植物界", 3, "雙子葉植物的花瓣數常為幾的倍數？", ["4 或 5 的倍數", "3 的倍數", "2 的倍數", "一定 1 片"], "雙子葉植物花常為 4 或 5 的倍數。"],
+      ["植物界", 3, "下列哪一項是雙子葉植物的根部特徵？", ["軸根", "鬚根", "假根", "菌絲"], "雙子葉植物常見軸根。"],
+      ["植物界", 3, "下列哪一項是單子葉植物的葉脈特徵？", ["平行脈", "網狀脈", "沒有葉脈", "羽狀複葉"], "單子葉植物葉脈常為平行脈。"],
+      ["動物界：無脊椎", 1, "刺絲胞動物門對外通常只有幾個開口？", ["一個開口", "兩個開口", "三個開口", "沒有開口"], "筆記中刺絲胞動物門對外只有一個開口。"],
+      ["動物界：無脊椎", 2, "軟體動物門多數身體柔軟，常見保護構造是什麼？", ["外殼", "羽毛", "花粉管", "胎盤"], "軟體動物門身體柔軟不分節，大多具有外殼保護。"],
+      ["動物界：無脊椎", 2, "烏賊、章魚在筆記中屬於哪一綱？", ["頭足綱", "腹足綱", "斧足綱", "昆蟲綱"], "頭足綱常見烏賊、章魚。"],
+      ["動物界：無脊椎", 2, "蛤、蜆、鮑魚在筆記中屬於哪一門？", ["軟體動物門", "刺絲胞動物門", "節肢動物門", "棘皮動物門"], "蛤、蜆、鮑魚屬於軟體動物門。"],
+      ["動物界：無脊椎", 2, "環節動物門的身體特徵是什麼？", ["柔軟、分節", "有花", "種子裸露", "無細胞核"], "環節動物門身體柔軟、分節。"],
+      ["動物界：無脊椎", 3, "棘皮動物門的生活環境多為何？", ["海生", "陸地乾燥處", "空中飛行", "樹幹內"], "筆記中棘皮動物門均為海生。"],
+      ["動物界：無脊椎", 3, "昆蟲綱的翅膀數常見變化包含下列何者？", ["0、1、2 對", "一定 5 對", "一定沒有翅", "一定 4 對"], "筆記表格中昆蟲綱翅膀可能為 0、1、2 對。"],
+      ["動物界：無脊椎", 3, "蛛形綱的步足數通常為幾對？", ["4 對", "3 對", "5 對", "0 對"], "蛛形綱步足為 4 對。"],
+      ["動物界：無脊椎", 3, "甲殼綱的步足數常標示為幾對？", ["5 對", "3 對", "4 對", "1 對"], "甲殼綱步足常為 5 對。"],
+      ["動物界：脊椎", 1, "軟骨魚與硬骨魚的共同體溫特徵是什麼？", ["外溫", "內溫", "恆定高溫", "無體溫"], "魚類多為外溫動物。"],
+      ["動物界：脊椎", 2, "硬骨魚與軟骨魚相比，硬骨魚通常有什麼？", ["魚鰾", "羽毛", "胎盤", "菌絲"], "硬骨魚有魚鰾，軟骨魚無魚鰾。"],
+      ["動物界：脊椎", 2, "兩生類皮膚為什麼需要保持濕潤？", ["皮膚無防止水分散失作用", "因為有羽毛", "因為有花粉管", "因為有外骨骼"], "兩生類皮膚無防止水分散失作用，需要保持濕潤。"],
+      ["動物界：脊椎", 2, "蛙、蠑螈、娃娃魚、山椒魚屬於哪一類？", ["兩生類", "魚類", "鳥類", "哺乳類"], "這些是兩生類常見例子。"],
+      ["動物界：脊椎", 2, "龜、蛇、鱷、蜥屬於哪一類？", ["爬蟲類", "兩生類", "魚類", "鳥類"], "龜、蛇、鱷、蜥是爬蟲類常見例子。"],
+      ["動物界：脊椎", 2, "鳥類骨骼中空的主要意義是什麼？", ["減輕體重", "產生菌絲", "形成花", "幫助鰓呼吸"], "鳥類骨骼中空可減輕重量。"],
+      ["動物界：脊椎", 3, "針鼴、鴨嘴獸屬於哪一類哺乳類？", ["卵生哺乳類", "有袋哺乳類", "胎盤哺乳類", "爬蟲類"], "針鼴、鴨嘴獸是卵生哺乳類。"],
+      ["動物界：脊椎", 3, "人類、鯨魚、蝙蝠在筆記中屬於哪一類哺乳類？", ["胎盤哺乳類", "卵生哺乳類", "有袋哺乳類", "鳥類"], "人類、鯨魚、蝙蝠屬於胎盤哺乳類。"],
+      ["動物界：脊椎", 3, "哺乳類中最低等、仍卵生的是哪一類？", ["卵生哺乳類", "胎盤哺乳類", "有袋哺乳類", "鳥類"], "筆記標示卵生哺乳類是最低等的哺乳動物。"],
+      ["綜合比較", 2, "下列哪一組都沒有細胞核？", ["細菌、藍綠菌", "藻類、蕈", "植物、動物", "鳥類、魚類"], "細菌與藍綠菌屬於原核生物，沒有細胞核。"],
+      ["綜合比較", 2, "下列哪一組都沒有葉綠體？", ["真菌、動物", "植物、藻類", "蘚苔、蕨類", "裸子、被子"], "真菌沒有葉綠體，動物也沒有葉綠體。"],
+      ["綜合比較", 2, "若看到「有細胞核、沒有細胞壁」，最可能是哪一界？", ["動物界", "植物界", "真菌界", "原核生物界"], "動物界有細胞核，但沒有細胞壁。"],
+      ["綜合比較", 3, "若看到「有細胞核、有細胞壁、有葉綠體」，最可能是哪一界？", ["植物界", "動物界", "原核生物界", "節肢動物門"], "植物有細胞核、細胞壁與葉綠體。"],
+      ["綜合比較", 3, "若看到「有細胞核、有細胞壁、無葉綠體」，最應先考慮哪一界？", ["真菌界", "動物界", "原核生物界", "鳥類"], "真菌有細胞核、有細胞壁，但沒有葉綠體。"],
+      ["綜合比較", 3, "下列哪一項最能區分植物界與動物界？", ["動物沒有細胞壁", "植物沒有細胞核", "動物一定有葉綠體", "植物一定無法生殖"], "植物有細胞壁；動物沒有細胞壁。"],
+      ["綜合比較", 3, "下列哪一組都屬於真核生物？", ["真菌、植物、動物", "細菌、藍綠菌", "球菌、桿菌", "原核生物"], "真菌界、植物界、動物界都是真核生物。"],
+      ["綜合比較", 3, "下列哪一項最能避免把真菌誤認為植物？", ["檢查是否有葉綠體", "檢查是否有細胞壁", "檢查是否會生殖", "檢查是否有細胞質"], "真菌與植物都可能有細胞壁，但真菌沒有葉綠體。"],
+      ["綜合比較", 3, "下列哪一組是由簡單到複雜的植物分類順序？", ["蘚苔、蕨類、裸子、被子", "被子、裸子、蕨類、蘚苔", "蕨類、蘚苔、被子、裸子", "裸子、蘚苔、蕨類、被子"], "筆記表格排列為蘚苔、蕨類、裸子、被子植物。"],
+      ["綜合比較", 3, "有維管束但沒有花，且以孢子繁殖，最可能是哪一類？", ["蕨類", "蘚苔", "被子植物", "胎盤哺乳類"], "蕨類有維管束，但沒有花，以孢子繁殖。"],
+      ["綜合比較", 3, "有種子但沒有花，種子裸露，最可能是哪一類？", ["裸子植物", "被子植物", "蕨類", "蘚苔"], "裸子植物種子裸露，沒有花。"],
+      ["綜合比較", 3, "有花且種子被果實包覆，最可能是哪一類？", ["被子植物", "裸子植物", "蕨類", "真菌"], "被子植物有花，種子被果實包覆。"],
+      ["綜合比較", 3, "若題目出現「羽毛、骨骼中空、內溫」，應選哪一類？", ["鳥類", "爬蟲類", "兩生類", "魚類"], "鳥類具有羽毛、翅膀、骨骼中空，且為內溫動物。"],
+      ["綜合比較", 3, "若題目出現「有育兒袋、無胎盤」，應選哪一類？", ["有袋哺乳類", "胎盤哺乳類", "卵生哺乳類", "鳥類"], "有袋哺乳類無胎盤，有育兒袋。"],
+      ["綜合比較", 2, "下列哪一組都屬於被子植物？", ["稻、百合、玉米", "松、杉、柏", "地錢、土馬騌", "沙蠶、蚯蚓"], "稻、百合、玉米是被子植物常見例子。"],
+      ["綜合比較", 2, "下列哪一組都屬於裸子植物？", ["松、杉、柏", "玫瑰、稻、玉米", "水母、海葵", "蝙蝠、鯨魚"], "松、杉、柏是裸子植物常見例子。"],
+      ["綜合比較", 2, "下列哪一組都屬於蘚苔？", ["地錢、土馬騌", "鐵線蕨、筆筒樹", "松、銀杏", "玫瑰、百合"], "地錢、土馬騌是蘚苔例子。"],
+      ["綜合比較", 2, "下列哪一組都屬於蕨類？", ["鐵線蕨、筆筒樹", "地錢、土馬騌", "玫瑰、玉米", "人類、鯨魚"], "鐵線蕨、筆筒樹屬於蕨類。"],
+      ["綜合比較", 3, "下列哪一項最可能是考題中判斷節肢動物的關鍵字？", ["身體分節、有外骨骼", "有花粉管", "無細胞核", "有胎盤"], "節肢動物身體分節，具有外骨骼、附肢。"],
+      ["綜合比較", 3, "若題目問「動物界中種類最多的一門」，應選什麼？", ["節肢動物門", "刺絲胞動物門", "軟體動物門", "棘皮動物門"], "節肢動物門是動物界中種類最多的一門。"],
+      ["綜合比較", 3, "若題目問「只有一個開口、具刺絲胞」，應選什麼？", ["刺絲胞動物門", "節肢動物門", "環節動物門", "脊椎動物"], "刺絲胞動物門對外只有一個開口，具有刺絲胞。"],
+      ["綜合比較", 3, "若題目問「第一對步足經常特化成螯足」，應選哪一綱？", ["甲殼綱", "昆蟲綱", "蛛形綱", "多足綱"], "甲殼綱第一對步足經常特化成螯足。"],
+      ["綜合比較", 3, "若題目問「每一節上有一對腳」較符合哪一類？", ["蜈蚣", "馬陸", "鳥類", "魚類"], "筆記中蜈蚣每一節上有一對腳，馬陸每一節有兩對腳。"],
+      ["綜合比較", 3, "若題目問「每一節上有兩對腳」較符合哪一類？", ["馬陸", "蜈蚣", "蜘蛛", "螃蟹"], "筆記中馬陸每一節上有兩對腳。"],
+      ["綜合比較", 2, "下列哪一類具有肺呼吸、外溫、卵生、體內受精？", ["爬蟲類", "魚類", "鳥類", "胎盤哺乳類"], "爬蟲類用肺呼吸，為外溫，卵生，體內受精。"],
+      ["綜合比較", 2, "下列哪一類具有肺呼吸、內溫、卵生、體內受精？", ["鳥類", "魚類", "兩生類", "軟骨魚"], "鳥類用肺呼吸，內溫，卵生，體內受精。"],
+      ["綜合比較", 2, "下列哪一類有胎生，也可能依胎盤、有袋等方式區分？", ["哺乳類", "鳥類", "魚類", "蕨類"], "哺乳類可分為卵生、有袋、胎盤等類型。"]
+    ];
+
+    choiceBoosters.slice(0, 62).forEach(item => questions.push(choice(item[0], item[1], item[2], item[3], 0, item[4])));
+
+    const imageBoosters = [
+      ["圖片辨識：真菌界", 1, "圖中出現蕈傘、無葉綠體、有菌絲提示，應選哪一類？", "mushroom", ["蕈", "藻類", "魚類", "裸子植物"], "蕈屬於真菌界，沒有葉綠體，常以孢子繁殖。"],
+      ["圖片辨識：植物界", 2, "圖中葉片呈蕨類外型，且提示孢子繁殖，應選哪一類？", "fern", ["蕨類", "蘚苔", "被子植物", "原核生物"], "蕨類有維管束，成熟葉常呈羽狀複葉，以孢子繁殖。"],
+      ["圖片辨識：動物界", 2, "圖中有分節身體、外骨骼與附肢，應選哪一門？", "insect", ["節肢動物門", "軟體動物門", "棘皮動物門", "真菌界"], "節肢動物門有分節、外骨骼、附肢。"],
+      ["圖片辨識：植物界", 3, "圖中提示種子裸露且沒有花，應選哪一類植物？", "seed", ["裸子植物", "被子植物", "蕨類", "蘚苔"], "裸子植物種子裸露，沒有花。"],
+      ["圖片辨識：原核生物界", 2, "圖中提示無細胞核、單細胞，應選哪一類生物？", "bacteria", ["細菌或藍綠菌", "被子植物", "胎盤哺乳類", "蕈"], "無細胞核、單細胞是原核生物界的重要線索。"],
+      ["圖片辨識：原生生物界", 2, "圖中提示自營與藻類，應選哪一個分類？", "algae", ["藻類", "酵母菌", "甲殼綱", "鳥類"], "藻類屬原生生物界，自營，常見昆布、矽藻等。"],
+      ["圖片辨識：植物界", 1, "圖中小型植物沒有維管束提示，應選哪一類？", "moss", ["蘚苔", "蕨類", "裸子植物", "被子植物"], "蘚苔沒有維管束，常見地錢、土馬騌。"],
+      ["圖片辨識：植物界", 2, "圖中有花，且提示種子包覆，應選哪一類？", "flower", ["被子植物", "裸子植物", "真菌", "節肢動物"], "被子植物有花，種子被果實包覆。"],
+      ["圖片辨識：脊椎動物", 1, "圖中提示鰓呼吸、外溫，應選哪一類？", "fish", ["魚類", "鳥類", "哺乳類", "爬蟲類"], "魚類用鰓呼吸，多為外溫。"]
+    ];
+
+    imageBoosters.forEach(item => questions.push(imageQuestion(item[0], item[1], item[2], item[3], item[4], 0, item[5])));
+
+    [
+      matchQuestion("連連看：植物演化階梯", 2, "把植物類群與演化重點配對。", [["蘚苔", "無維管束"], ["蕨類", "出現維管束"], ["裸子植物", "出現種子"], ["被子植物", "出現花與果實"]], "植物分類可用維管束、種子、花與果實逐步判斷。"),
+      matchQuestion("連連看：植物常見例子", 2, "把植物類群與例子配對。", [["蘚苔", "地錢、土馬騌"], ["蕨類", "鐵線蕨、筆筒樹"], ["裸子植物", "松、杉、柏、銀杏"], ["被子植物", "玫瑰、稻、百合、玉米"]], "這些例子都來自植物界筆記表格。"),
+      matchQuestion("連連看：單雙子葉", 3, "把單子葉與雙子葉植物的花與根配對。", [["單子葉花", "3 的倍數"], ["雙子葉花", "4 或 5 的倍數"], ["單子葉根", "鬚根"], ["雙子葉根", "軸根"]], "單子葉常見花 3 倍數、鬚根；雙子葉常見花 4 或 5 倍數、軸根。"),
+      matchQuestion("連連看：真菌特徵", 2, "把真菌重點與判斷線索配對。", [["細胞壁", "有"], ["葉綠體", "無"], ["菌絲", "常見"], ["營養方式", "異營或分解"]], "真菌有細胞壁、常有菌絲、沒有葉綠體，營養方式不是自營。"),
+      matchQuestion("連連看：軟體動物", 3, "把軟體動物綱別與例子配對。", [["斧足綱", "蛤、蜆"], ["腹足綱", "蝸牛、螺"], ["頭足綱", "烏賊、章魚"], ["軟體動物門", "身體柔軟、多有外殼"]], "軟體動物門身體柔軟，常見斧足、腹足、頭足等類群。"),
+      matchQuestion("連連看：脊椎呼吸", 2, "把脊椎動物與呼吸方式配對。", [["魚類", "主要用鰓呼吸"], ["兩生類幼體", "幼體用鰓"], ["兩生類成體", "成體用肺"], ["鳥類", "用肺呼吸"]], "魚類用鰓；兩生類幼體用鰓、成體用肺；鳥類用肺。"),
+      matchQuestion("連連看：體溫分類", 2, "把動物類群與體溫配對。", [["魚類", "魚類為外溫"], ["爬蟲類", "爬蟲類為外溫"], ["鳥類", "鳥類為內溫"], ["哺乳類", "哺乳類為內溫"]], "魚類與爬蟲類為外溫，鳥類與哺乳類為內溫。"),
+      matchQuestion("連連看：哺乳類", 3, "把哺乳類型與例子配對。", [["卵生哺乳類", "針鼴、鴨嘴獸"], ["有袋哺乳類", "袋鼠、無尾熊"], ["胎盤哺乳類", "人類、鯨魚、蝙蝠"], ["哺乳類共同點", "具有乳腺"]], "哺乳類可分為卵生、有袋、胎盤；共同特徵包含乳腺。"),
+      matchQuestion("連連看：原生生物例子", 2, "把原生生物類群與例子配對。", [["藻類", "昆布、矽藻"], ["原生菌類", "水黴菌、黏菌"], ["原生動物類", "變形蟲、草履蟲"], ["眼蟲", "原生動物類例子"]], "原生生物界題目常考營養方式與常見例子。"),
+      matchQuestion("連連看：五界判斷", 3, "把界別與最重要判斷線索配對。", [["原核生物界", "沒有細胞核"], ["真菌界", "無葉綠體、有菌絲"], ["植物界", "有葉綠體、細胞壁"], ["動物界", "無細胞壁"]], "五界題最常用細胞核、細胞壁、葉綠體與營養方式判斷。"),
+      matchQuestion("連連看：節肢步足", 3, "把節肢動物類群與步足或翅膀配對。", [["昆蟲綱", "3 對腳"], ["蛛形綱", "4 對腳"], ["甲殼綱", "5 對腳"], ["昆蟲翅膀", "0、1、2 對皆可能"]], "昆蟲 3 對腳，蛛形 4 對腳，甲殼常見 5 對腳。"),
+      matchQuestion("連連看：爬蟲與兩生", 3, "把兩生類與爬蟲類差異配對。", [["兩生類皮膚", "需保持濕潤"], ["爬蟲類皮膚", "角質皮膚防水分散失"], ["兩生類受精", "體外"], ["爬蟲類受精", "體內"]], "兩生類與爬蟲類常用皮膚防水能力與受精方式區分。")
+    ].forEach(item => questions.push(item));
+
+    [
+      matchQuestion("連連看：原核與真核", 2, "把生物類群與細胞核狀態配對。", [["細菌", "細菌無細胞核"], ["藍綠菌", "藍綠菌無細胞核"], ["原生動物", "原生動物有細胞核"], ["動物", "動物有細胞核"]], "原核生物沒有細胞核；原生生物、植物、真菌、動物多為真核。"),
+      matchQuestion("連連看：藻類例子", 2, "把藻類與常見例子配對。", [["大型藻類", "昆布"], ["單細胞藻類", "矽藻"], ["可食用藻類", "紫菜"], ["原生生物界", "藻類"]], "藻類在筆記中歸於原生生物界，常見昆布、矽藻、石蓴、紫菜。"),
+      matchQuestion("連連看：植物生殖", 3, "把植物類群與生殖重點配對。", [["蘚苔", "蘚苔以孢子繁殖"], ["蕨類", "蕨類以孢子繁殖"], ["裸子植物", "種子裸露"], ["被子植物", "種子包覆"]], "蘚苔與蕨類靠孢子；裸子與被子植物都有種子。"),
+      matchQuestion("連連看：裸子植物", 2, "把裸子植物相關線索配對。", [["松", "裸子植物"], ["毬果", "裸子生殖器官"], ["種子", "裸露"], ["花", "沒有"]], "裸子植物常見松、杉、柏、銀杏，有毬果，種子裸露，沒有花。"),
+      matchQuestion("連連看：被子植物例子", 2, "把被子植物例子與類型配對。", [["稻", "單子葉被子植物例子"], ["百合", "單子葉植物，花 3 的倍數"], ["玉米", "單子葉植物，平行脈"], ["玫瑰", "雙子葉被子植物例子"]], "稻、百合、玉米、玫瑰都是被子植物例子；其中稻、百合、玉米常作單子葉例子，玫瑰可作雙子葉例子。"),
+      matchQuestion("連連看：刺絲胞動物", 2, "把刺絲胞動物線索配對。", [["刺絲胞", "捕食與防禦"], ["水母", "刺絲胞動物"], ["囊狀構造", "身體特徵"], ["一個開口", "消化腔開口"]], "刺絲胞動物有刺絲胞、觸手、囊狀構造，對外只有一個開口。"),
+      matchQuestion("連連看：棘皮動物", 3, "把棘皮動物相關線索配對。", [["海星", "常見棘皮動物：海星"], ["海膽", "常見棘皮動物：海膽"], ["管足", "運動構造"], ["海生", "生活環境"]], "棘皮動物如海星、陽燧足、海膽、海參，均為海生並具有管足。"),
+      matchQuestion("連連看：魚類比較", 2, "把魚類類別與特徵配對。", [["軟骨魚", "無魚鰾"], ["硬骨魚", "有魚鰾"], ["魚類呼吸", "鰓"], ["魚類體溫", "外溫"]], "軟骨魚無魚鰾，硬骨魚有魚鰾；魚類用鰓呼吸，多為外溫。"),
+      matchQuestion("連連看：鳥類特徵", 2, "把鳥類線索配對。", [["羽毛", "鳥類特徵"], ["骨骼中空", "減輕體重"], ["體溫", "內溫"], ["生殖", "卵生"]], "鳥類有羽毛、翅膀、骨骼中空，內溫且卵生。"),
+      matchQuestion("連連看：動物界大分類", 1, "把動物大分類與例子配對。", [["無脊椎動物", "水母、蚯蚓、昆蟲"], ["脊椎動物", "魚、蛙、鳥、哺乳類"], ["節肢動物", "蝦、蟹、蜘蛛"], ["哺乳類", "人類、鯨魚、蝙蝠"]], "動物界可先分成無脊椎與脊椎，再依特徵細分。")
+    ].forEach(item => questions.push(item));
+
+    const featureQuestions = [
+      featureQuestion("特徵勾選：刺絲胞動物門", 1, "刺絲胞動物門", ["有刺絲胞", "有觸手", "囊狀構造", "對外只有一個開口"], ["管足", "外骨骼", "有菌絲", "種子裸露"], "刺絲胞動物門具有刺絲胞、觸手、囊狀構造，對外只有一個開口。"),
+      featureQuestion("特徵勾選：節肢動物門", 1, "節肢動物門", ["身體分節", "有外骨骼", "有附肢", "動物界種類最多"], ["有花粉管", "有菌絲", "無細胞核", "種子包覆"], "節肢動物門身體分節，有外骨骼與附肢，是動物界種類最多的一門。"),
+      featureQuestion("特徵勾選：棘皮動物門", 2, "棘皮動物門", ["均海生", "有管足", "海星是例子", "海膽是例子"], ["有外骨骼", "有花", "無細胞核", "有菌絲"], "棘皮動物如海星、陽燧足、海膽、海參，均為海生並具有管足。"),
+      featureQuestion("特徵勾選：軟體動物門", 2, "軟體動物門", ["身體柔軟", "大多有外殼保護", "不分節", "烏賊、章魚屬頭足綱"], ["有刺絲胞", "有管足", "身體有外骨骼", "種子裸露"], "軟體動物身體柔軟不分節，多有外殼保護。"),
+      featureQuestion("特徵勾選：環節動物門", 2, "環節動物門", ["身體柔軟", "身體分節", "沙蠶是例子", "蚯蚓是例子"], ["有花", "有葉綠體", "有外骨骼", "有胎盤"], "環節動物門身體柔軟、分節，常見沙蠶、蚯蚓、水蛭。"),
+      featureQuestion("特徵勾選：真菌界", 1, "真菌界", ["有細胞壁", "沒有葉綠體", "常有菌絲", "異營或分解"], ["有花", "有維管束", "有細胞核但沒有細胞壁", "用鰓呼吸"], "真菌有細胞壁、無葉綠體，常有菌絲，營養方式為異營或分解。"),
+      featureQuestion("特徵勾選：酵母菌", 2, "酵母菌", ["屬於真菌界", "多為單細胞", "可用於發酵", "有細胞壁"], ["有葉綠體", "屬於原核生物", "有外骨骼", "有花"], "酵母菌是真菌界成員，多為單細胞，可用於發酵。"),
+      featureQuestion("特徵勾選：藍綠菌", 2, "藍綠菌", ["無細胞核", "有細胞壁", "有葉綠素", "沒有葉綠體"], ["有細胞核", "有花", "有菌絲", "有外骨骼"], "藍綠菌屬於原核生物，沒有細胞核，有葉綠素但沒有葉綠體。"),
+      featureQuestion("特徵勾選：細菌", 1, "細菌", ["無細胞核", "有細胞壁", "單細胞", "可分球菌、桿菌、螺旋菌"], ["有維管束", "有花粉管", "有羽毛", "有管足"], "細菌屬於原核生物，沒有細胞核，有細胞壁，多為單細胞。"),
+      featureQuestion("特徵勾選：藻類", 1, "藻類", ["自營", "常見昆布、矽藻、紫菜", "原生生物界", "植物界祖先"], ["有菌絲", "動物界祖先", "有外骨骼", "有胎盤"], "藻類屬原生生物界，自營，常見昆布、矽藻、石蓴、紫菜。"),
+      featureQuestion("特徵勾選：原生動物類", 2, "原生動物類", ["異營", "變形蟲是例子", "草履蟲是例子", "動物界祖先"], ["自營為主", "有花", "有菌絲", "有維管束"], "原生動物類異營，常見變形蟲、草履蟲、眼蟲。"),
+      featureQuestion("特徵勾選：蘚苔", 1, "蘚苔", ["沒有維管束", "有細胞壁", "有葉綠體", "地錢、土馬騌是例子"], ["有花", "種子裸露", "有胎盤", "有外骨骼"], "蘚苔有細胞壁與葉綠體，但沒有維管束。"),
+      featureQuestion("特徵勾選：蕨類", 2, "蕨類", ["有維管束", "以孢子繁殖", "幼葉捲曲", "鐵線蕨是例子"], ["有花", "種子包覆", "無細胞核", "有菌絲"], "蕨類有維管束，以孢子繁殖，幼葉常呈捲曲狀。"),
+      featureQuestion("特徵勾選：裸子植物", 2, "裸子植物", ["有維管束", "有花粉管", "種子裸露", "松、杉、柏是例子"], ["有花", "種子包在果實內", "有菌絲", "有刺絲胞"], "裸子植物有種子但種子裸露，沒有花，常見松、杉、柏、銀杏。"),
+      featureQuestion("特徵勾選：被子植物", 2, "被子植物", ["有花", "有花粉管", "種子被果實包覆", "玫瑰、稻、玉米是例子"], ["種子裸露", "沒有維管束", "有菌絲", "用鰓呼吸"], "被子植物有花，種子被果實包覆。"),
+      featureQuestion("特徵勾選：單子葉植物", 3, "單子葉植物", ["平行脈", "鬚根", "花 3 的倍數", "玉米、百合可作例子"], ["網狀脈", "軸根", "花 4 或 5 的倍數", "有菌絲"], "單子葉植物常見平行脈、鬚根，花為 3 的倍數。"),
+      featureQuestion("特徵勾選：雙子葉植物", 3, "雙子葉植物", ["網狀脈", "軸根", "花 4 或 5 的倍數", "玫瑰、朱槿可作例子"], ["平行脈", "鬚根", "花 3 的倍數", "無細胞核"], "雙子葉植物常見網狀脈、軸根，花為 4 或 5 的倍數。"),
+      featureQuestion("特徵勾選：魚類", 1, "魚類", ["用鰓呼吸", "外溫", "脊椎動物", "軟骨魚與硬骨魚皆屬於魚類"], ["有羽毛", "有胎盤", "有菌絲", "有花"], "魚類用鰓呼吸，為外溫脊椎動物。"),
+      featureQuestion("特徵勾選：兩生類", 2, "兩生類", ["幼體用鰓", "成體用肺", "皮膚需濕潤", "蛙、蠑螈是例子"], ["有羽毛", "有胎盤", "種子裸露", "有菌絲"], "兩生類幼體用鰓、成體用肺，皮膚需保持濕潤。"),
+      featureQuestion("特徵勾選：爬蟲類", 2, "爬蟲類", ["用肺呼吸", "外溫", "角質皮膚防水分散失", "龜、蛇、鱷是例子"], ["幼體用鰓", "有羽毛", "內溫", "有花"], "爬蟲類用肺呼吸，外溫，角質皮膚可防水分散失。"),
+      featureQuestion("特徵勾選：鳥類", 2, "鳥類", ["用肺呼吸", "內溫", "有羽毛", "骨骼中空"], ["用鰓呼吸", "外溫", "有菌絲", "有管足"], "鳥類用肺呼吸，內溫，有羽毛與中空骨骼。"),
+      featureQuestion("特徵勾選：哺乳類", 2, "哺乳類", ["用肺呼吸", "內溫", "有乳腺", "可分卵生、有袋、胎盤"], ["有羽毛", "用鰓呼吸", "種子包覆", "有刺絲胞"], "哺乳類用肺呼吸、內溫，具有乳腺。"),
+      featureQuestion("特徵勾選：卵生哺乳類", 3, "卵生哺乳類", ["最低等哺乳動物", "保有部分爬蟲類特性", "針鼴是例子", "鴨嘴獸是例子"], ["有胎盤", "有育兒袋", "有羽毛", "屬於魚類"], "卵生哺乳類常見針鼴、鴨嘴獸。"),
+      featureQuestion("特徵勾選：有袋哺乳類", 3, "有袋哺乳類", ["無胎盤", "有育兒袋", "袋鼠是例子", "無尾熊是例子"], ["卵生", "有羽毛", "用鰓呼吸", "有管足"], "有袋哺乳類無胎盤，有育兒袋，常見袋鼠、無尾熊。"),
+      featureQuestion("特徵勾選：胎盤哺乳類", 3, "胎盤哺乳類", ["有胎盤", "母體內發育完全後產出", "人類是例子", "鯨魚、蝙蝠是例子"], ["卵生", "有育兒袋", "有羽毛", "有外骨骼"], "胎盤哺乳類有胎盤，在母體內發育完全後才產出。"),
+      featureQuestion("特徵勾選：昆蟲綱", 2, "昆蟲綱", ["3 對腳", "翅膀可為 0、1、2 對", "跳蚤、蒼蠅是例子", "屬於節肢動物門"], ["4 對腳", "5 對腳", "有管足", "有花粉管"], "昆蟲綱屬節肢動物門，具有 3 對腳，翅膀數可變。"),
+      featureQuestion("特徵勾選：蛛形綱", 3, "蛛形綱", ["4 對腳", "蜘蛛是例子", "蠍子是例子", "屬於節肢動物門"], ["3 對腳", "5 對腳", "有花", "有葉綠體"], "蛛形綱有 4 對腳，常見蜘蛛、蠍子、塵蟎。"),
+      featureQuestion("特徵勾選：甲殼綱", 3, "甲殼綱", ["5 對腳", "蝦、蟹是例子", "寄居蟹是例子", "第一對步足常特化成螯足"], ["3 對腳", "4 對腳", "有羽毛", "有菌絲"], "甲殼綱常見蝦、蟹、寄居蟹，第一對步足常特化成螯足。"),
+      featureQuestion("特徵勾選：軟骨魚", 3, "軟骨魚", ["用鰓呼吸", "外溫", "無魚鰾", "鯊魚是例子"], ["有魚鰾", "內溫", "有羽毛", "有胎盤"], "軟骨魚用鰓呼吸，外溫，無魚鰾，常見鯊魚。"),
+      featureQuestion("特徵勾選：硬骨魚", 3, "硬骨魚", ["用鰓呼吸", "外溫", "有魚鰾", "海馬、彈塗魚是例子"], ["無魚鰾", "有羽毛", "有胎盤", "有菌絲"], "硬骨魚用鰓呼吸，外溫，有魚鰾。")
+    ];
+
+    featureQuestions.forEach(item => questions.push(item));
+
+    const sortQuestions = [
+      categoryQuestion("分類歸位：五界代表", 1, "把生物放到正確的界或類群。", ["原核生物界", "原生生物界", "真菌界", "動物界"], [["細菌", "原核生物界"], ["藍綠菌", "原核生物界"], ["昆布", "原生生物界"], ["草履蟲", "原生生物界"], ["木耳", "真菌界"], ["酵母菌", "真菌界"], ["水母", "動物界"], ["人類", "動物界"]], "原核生物沒有細胞核；藻類與原生動物屬原生生物界；木耳、酵母菌屬真菌；水母、人類屬動物。"),
+      categoryQuestion("分類歸位：原核生物", 1, "把原核生物的外型或特色放到正確類別。", ["細菌外型", "藍綠菌特色"], [["球菌", "細菌外型"], ["桿菌", "細菌外型"], ["螺旋菌", "細菌外型"], ["有葉綠素", "藍綠菌特色"], ["沒有葉綠體", "藍綠菌特色"], ["可行光合作用", "藍綠菌特色"]], "細菌依外型可分球菌、桿菌、螺旋菌；藍綠菌沒有細胞核，沒有葉綠體，但有葉綠素。"),
+      categoryQuestion("分類歸位：真菌界", 1, "把真菌例子放到正確類別。", ["黴菌", "菇類", "酵母菌"], [["黑黴菌", "黴菌"], ["青黴菌", "黴菌"], ["木耳", "菇類"], ["靈芝", "菇類"], ["毒蠅傘", "菇類"], ["酵母菌", "酵母菌"]], "黴菌常見黑黴菌、青黴菌；菇類常見木耳、靈芝、毒蠅傘；酵母菌多為單細胞。"),
+      categoryQuestion("分類歸位：原生生物界", 1, "把例子放到原生生物界的正確類別。", ["藻類", "原生菌類", "原生動物類"], [["昆布", "藻類"], ["矽藻", "藻類"], ["紫菜", "藻類"], ["水黴菌", "原生菌類"], ["黏菌", "原生菌類"], ["變形蟲", "原生動物類"], ["草履蟲", "原生動物類"], ["眼蟲", "原生動物類"]], "藻類自營；原生菌類分解或異營；原生動物類異營。"),
+      categoryQuestion("分類歸位：植物界", 1, "把植物例子放到正確類群。", ["蘚苔", "蕨類", "裸子植物", "被子植物"], [["地錢", "蘚苔"], ["土馬騌", "蘚苔"], ["鐵線蕨", "蕨類"], ["筆筒樹", "蕨類"], ["松", "裸子植物"], ["銀杏", "裸子植物"], ["玫瑰", "被子植物"], ["玉米", "被子植物"]], "地錢、土馬騌屬蘚苔；鐵線蕨、筆筒樹屬蕨類；松、銀杏屬裸子；玫瑰、玉米屬被子。"),
+      categoryQuestion("分類歸位：植物常見例子", 1, "把植物例子放到正確類群。", ["蘚苔", "蕨類", "裸子植物", "被子植物"], [["土馬騌", "蘚苔"], ["地錢", "蘚苔"], ["台灣水韭", "蕨類"], ["鐵線蕨", "蕨類"], ["蘇鐵", "裸子植物"], ["柏", "裸子植物"], ["稻", "被子植物"], ["百合", "被子植物"]], "講義中的常見例子包含地錢、土馬騌、鐵線蕨、台灣水韭、松杉柏蘇鐵銀杏，以及玫瑰、稻、百合、玉米等。"),
+      categoryQuestion("分類歸位：無脊椎動物", 1, "把生物例子放到正確的無脊椎動物門。", ["刺絲胞動物門", "軟體動物門", "環節動物門", "節肢動物門"], [["水母", "刺絲胞動物門"], ["海葵", "刺絲胞動物門"], ["蝸牛", "軟體動物門"], ["章魚", "軟體動物門"], ["蚯蚓", "環節動物門"], ["水蛭", "環節動物門"], ["螃蟹", "節肢動物門"], ["蜘蛛", "節肢動物門"]], "水母、海葵屬刺絲胞；蝸牛、章魚屬軟體；蚯蚓、水蛭屬環節；螃蟹、蜘蛛屬節肢。"),
+      categoryQuestion("分類歸位：脊椎動物", 1, "把例子放到正確脊椎動物類群。", ["魚類", "兩生類", "爬蟲類", "鳥類", "哺乳類"], [["鯊魚", "魚類"], ["海馬", "魚類"], ["蛙", "兩生類"], ["蟾蜍", "兩生類"], ["蛇", "爬蟲類"], ["龜", "爬蟲類"], ["企鵝", "鳥類"], ["鯨魚", "哺乳類"], ["蝙蝠", "哺乳類"]], "魚、兩生、爬蟲、鳥、哺乳可用呼吸、體溫、生殖與例子判斷。"),
+      categoryQuestion("分類歸位：軟體動物", 1, "把軟體動物例子放到正確綱別。", ["斧足綱", "腹足綱", "頭足綱"], [["蛤", "斧足綱"], ["蜆", "斧足綱"], ["鮑魚", "斧足綱"], ["蝸牛", "腹足綱"], ["螺", "腹足綱"], ["烏賊", "頭足綱"], ["章魚", "頭足綱"]], "軟體動物身體柔軟不分節，常見斧足綱、腹足綱、頭足綱。"),
+      categoryQuestion("分類歸位：節肢動物", 1, "把節肢動物例子放到正確綱別。", ["昆蟲綱", "蛛形綱", "甲殼綱", "多足綱"], [["跳蚤", "昆蟲綱"], ["蒼蠅", "昆蟲綱"], ["蜘蛛", "蛛形綱"], ["蠍子", "蛛形綱"], ["蝦", "甲殼綱"], ["螃蟹", "甲殼綱"], ["馬陸", "多足綱"], ["蜈蚣", "多足綱"]], "昆蟲、蛛形、甲殼、多足都屬節肢動物門，但步足數與例子不同。"),
+      categoryQuestion("分類歸位：原生生物營養", 2, "把營養方式或演變線索放到正確原生生物類別。", ["藻類", "原生菌類", "原生動物類"], [["自營", "藻類"], ["植物界祖先", "藻類"], ["昆布與矽藻", "藻類"], ["分解、異營", "原生菌類"], ["菌物界祖先", "原生菌類"], ["水黴菌與黏菌", "原生菌類"], ["異營", "原生動物類"], ["動物界祖先", "原生動物類"], ["變形蟲與草履蟲", "原生動物類"]], "原生生物依獲取養分方式分為藻類、原生菌類、原生動物類，也分別連到植物界、菌物界、動物界祖先。"),
+      categoryQuestion("分類歸位：植物演化重點", 2, "把特徵放到最適合的植物類群。", ["蘚苔", "蕨類", "裸子植物", "被子植物"], [["無維管束", "蘚苔"], ["根莖葉體型矮小", "蘚苔"], ["有維管束", "蕨類"], ["幼葉捲曲", "蕨類"], ["毬果", "裸子植物"], ["種子裸露", "裸子植物"], ["有花", "被子植物"], ["種子包在果實內", "被子植物"]], "植物分類可用維管束、孢子、種子、花與果實判斷。"),
+      categoryQuestion("分類歸位：單雙子葉", 2, "把特徵放到單子葉或雙子葉。", ["單子葉植物", "雙子葉植物"], [["平行脈", "單子葉植物"], ["散狀維管束", "單子葉植物"], ["鬚根", "單子葉植物"], ["花 3 的倍數", "單子葉植物"], ["網狀脈", "雙子葉植物"], ["環狀維管束", "雙子葉植物"], ["軸根", "雙子葉植物"], ["花 4 或 5 的倍數", "雙子葉植物"]], "單子葉常見平行脈、散狀維管束、鬚根、花 3 倍數；雙子葉常見網狀脈、環狀維管束、軸根、花 4 或 5 倍數。"),
+      categoryQuestion("分類歸位：裸子與被子", 2, "把生殖構造或例子放到裸子植物或被子植物。", ["裸子植物", "被子植物"], [["毬果", "裸子植物"], ["種子裸露", "裸子植物"], ["松、杉、柏", "裸子植物"], ["銀杏", "裸子植物"], ["有花", "被子植物"], ["種子被果實包覆", "被子植物"], ["玫瑰、朱槿", "被子植物"], ["稻、百合、玉米", "被子植物"]], "裸子植物有毬果，種子裸露，沒有花；被子植物有花，種子包在果實內。"),
+      categoryQuestion("分類歸位：無脊椎特徵", 2, "把特徵放到正確無脊椎動物門。", ["刺絲胞動物門", "環節動物門", "棘皮動物門", "節肢動物門"], [["有刺絲胞", "刺絲胞動物門"], ["一個開口", "刺絲胞動物門"], ["身體柔軟且分節", "環節動物門"], ["蚯蚓是例子", "環節動物門"], ["管足", "棘皮動物門"], ["均海生", "棘皮動物門"], ["外骨骼", "節肢動物門"], ["附肢", "節肢動物門"]], "無脊椎動物門可用刺絲胞、分節、管足、外骨骼等特徵判斷。"),
+      categoryQuestion("分類歸位：棘皮與刺絲胞", 2, "把例子或關鍵字放到正確動物門。", ["刺絲胞動物門", "棘皮動物門"], [["珊瑚", "刺絲胞動物門"], ["水螅", "刺絲胞動物門"], ["水母", "刺絲胞動物門"], ["海葵", "刺絲胞動物門"], ["海星", "棘皮動物門"], ["陽燧足", "棘皮動物門"], ["海膽", "棘皮動物門"], ["海參", "棘皮動物門"]], "刺絲胞動物常見珊瑚、水螅、水母、海葵；棘皮動物如海星、陽燧足、海膽、海參。"),
+      categoryQuestion("分類歸位：魚類", 2, "把魚類特徵或例子放到軟骨魚或硬骨魚。", ["軟骨魚", "硬骨魚"], [["鰓裂", "軟骨魚"], ["無魚鰾", "軟骨魚"], ["鯊魚", "軟骨魚"], ["魟", "軟骨魚"], ["鰓蓋", "硬骨魚"], ["有魚鰾", "硬骨魚"], ["海馬", "硬骨魚"], ["彈塗魚", "硬骨魚"]], "軟骨魚無魚鰾，常見鯊魚、魟；硬骨魚有魚鰾，常見海馬、彈塗魚。"),
+      categoryQuestion("分類歸位：脊椎動物特徵", 2, "把特徵放到正確脊椎動物類群。", ["魚類", "兩生類", "爬蟲類", "鳥類", "哺乳類"], [["鰓呼吸", "魚類"], ["外溫、卵生", "魚類"], ["幼體鰓成體肺", "兩生類"], ["皮膚需濕潤", "兩生類"], ["角質皮膚防水散失", "爬蟲類"], ["羽毛與骨骼中空", "鳥類"], ["內溫且有乳腺", "哺乳類"], ["胎盤或育兒袋", "哺乳類"]], "脊椎動物可用呼吸、體溫、皮膚、生殖與特殊構造判斷。"),
+      categoryQuestion("分類歸位：哺乳類", 2, "把哺乳類例子放到正確類型。", ["卵生哺乳類", "有袋哺乳類", "胎盤哺乳類"], [["針鼴", "卵生哺乳類"], ["鴨嘴獸", "卵生哺乳類"], ["袋鼠", "有袋哺乳類"], ["無尾熊", "有袋哺乳類"], ["人類", "胎盤哺乳類"], ["鯨魚", "胎盤哺乳類"], ["蝙蝠", "胎盤哺乳類"]], "卵生哺乳類如針鼴、鴨嘴獸；有袋如袋鼠、無尾熊；胎盤如人類、鯨魚、蝙蝠。"),
+      categoryQuestion("分類歸位：細胞構造", 2, "把特徵放到最適合的生物類群。", ["原核生物界", "真菌界", "植物界", "動物界"], [["沒有細胞核", "原核生物界"], ["細菌與藍綠菌", "原核生物界"], ["有菌絲、無葉綠體", "真菌界"], ["木耳、酵母菌", "真菌界"], ["有葉綠體與細胞壁", "植物界"], ["蘚苔、蕨類、被子植物", "植物界"], ["沒有細胞壁", "動物界"], ["魚類、鳥類、哺乳類", "動物界"]], "五界判斷常用細胞核、細胞壁、葉綠體、菌絲與例子。"),
+      categoryQuestion("分類歸位：真菌與原核混淆", 3, "把容易混淆的特色放到正確類群。", ["細菌", "藍綠菌", "黴菌", "酵母菌"], [["球菌、桿菌、螺旋菌", "細菌"], ["黑黴菌、青黴菌", "黴菌"], ["有菌絲的真菌", "黴菌"], ["可用於發酵", "酵母菌"], ["多為單細胞真菌", "酵母菌"], ["有葉綠素但無葉綠體", "藍綠菌"], ["原核且可行光合作用", "藍綠菌"]], "細菌與藍綠菌都屬原核；黴菌、酵母菌屬真菌，皆有細胞核與細胞壁。"),
+      categoryQuestion("分類歸位：五界細胞壁", 3, "把生物依細胞壁狀態放到正確分類。", ["有細胞壁", "沒有細胞壁"], [["細菌", "有細胞壁"], ["藍綠菌", "有細胞壁"], ["真菌", "有細胞壁"], ["植物", "有細胞壁"], ["動物", "沒有細胞壁"], ["原生動物", "沒有細胞壁"]], "講義表格中細菌、藍綠菌、真菌、植物有細胞壁；動物沒有細胞壁，原生動物也沒有細胞壁。"),
+      categoryQuestion("分類歸位：單雙子葉例子", 3, "把例子放到單子葉或雙子葉植物。", ["單子葉植物", "雙子葉植物"], [["稻", "單子葉植物"], ["百合", "單子葉植物"], ["玉米", "單子葉植物"], ["平行脈葉片", "單子葉植物"], ["玫瑰", "雙子葉植物"], ["朱槿", "雙子葉植物"], ["網狀脈葉片", "雙子葉植物"], ["軸根", "雙子葉植物"]], "講義以稻、百合、玉米作單子葉例子，以玫瑰、朱槿等作被子植物例子；單雙子葉也可用葉脈與根判斷。"),
+      categoryQuestion("分類歸位：節肢步足", 3, "把步足數或例子放到正確節肢動物綱別。", ["昆蟲綱", "蛛形綱", "甲殼綱", "多足綱"], [["3 對腳", "昆蟲綱"], ["翅膀可為 0、1、2 對", "昆蟲綱"], ["4 對腳", "蛛形綱"], ["蜘蛛、蠍子、塵蟎", "蛛形綱"], ["5 對腳", "甲殼綱"], ["蝦、蟹、寄居蟹", "甲殼綱"], ["馬陸、蜈蚣", "多足綱"], ["每一節有一對或兩對腳", "多足綱"]], "昆蟲 3 對腳，蛛形 4 對腳，甲殼常見 5 對腳，多足綱包含馬陸、蜈蚣。"),
+      categoryQuestion("分類歸位：軟體動物特徵", 3, "把特徵或例子放到正確軟體動物綱別。", ["斧足綱", "腹足綱", "頭足綱"], [["兩片外殼", "斧足綱"], ["蛤、蜆、鮑魚", "斧足綱"], ["厚實腹足", "腹足綱"], ["蝸牛、螺", "腹足綱"], ["外殼退化或消失", "頭足綱"], ["烏賊、章魚", "頭足綱"]], "軟體動物可分斧足、腹足、頭足；講義中分別列出蛤蜊蜆鮑魚、蝸牛螺、烏賊章魚。"),
+      categoryQuestion("分類歸位：植物生殖", 3, "把生殖或繁殖線索放到正確植物類群。", ["蘚苔", "蕨類", "裸子植物", "被子植物"], [["孢子繁殖、無維管束", "蘚苔"], ["地錢、土馬騌", "蘚苔"], ["孢子繁殖、有維管束", "蕨類"], ["孢子囊堆", "蕨類"], ["毬果與裸露種子", "裸子植物"], ["有雄毬果與雌毬果", "裸子植物"], ["花與果實", "被子植物"], ["種子包在果實內", "被子植物"]], "蘚苔與蕨類用孢子；裸子植物有毬果且種子裸露；被子植物有花與果實。"),
+      categoryQuestion("分類歸位：脊椎呼吸受精", 3, "把呼吸、受精或生殖線索放到正確脊椎類群。", ["魚類", "兩生類", "爬蟲類", "鳥類", "哺乳類"], [["鰓、體外受精", "魚類"], ["卵胎生或卵生", "魚類"], ["幼體鰓、成體肺", "兩生類"], ["體外受精", "兩生類"], ["肺、體內受精", "爬蟲類"], ["角質皮膚", "爬蟲類"], ["肺、內溫、卵生", "鳥類"], ["肺、內溫、胎生或卵生", "哺乳類"]], "魚類與兩生類常見體外受精；爬蟲類、鳥類、哺乳類為體內受精。"),
+      categoryQuestion("分類歸位：鳥類與哺乳類", 3, "把特徵或例子放到鳥類或哺乳類。", ["鳥類", "哺乳類"], [["羽毛", "鳥類"], ["翅膀", "鳥類"], ["骨骼中空", "鳥類"], ["企鵝、孔雀、鴕鳥", "鳥類"], ["乳腺", "哺乳類"], ["最低等的哺乳動物", "哺乳類"], ["袋鼠、無尾熊", "哺乳類"], ["人類、鯨魚、蝙蝠", "哺乳類"]], "鳥類有羽毛、翅膀、骨骼中空；哺乳類具有乳腺，可分卵生、有袋、胎盤。"),
+      categoryQuestion("分類歸位：動物體溫", 3, "把生物例子放到外溫或內溫。", ["外溫", "內溫"], [["鯊魚", "外溫"], ["蛙", "外溫"], ["蛇", "外溫"], ["龜", "外溫"], ["企鵝", "內溫"], ["孔雀", "內溫"], ["人類", "內溫"], ["鯨魚", "內溫"]], "魚類、兩生類、爬蟲類為外溫；鳥類與哺乳類為內溫。"),
+      categoryQuestion("分類歸位：易混淆關鍵字", 3, "把關鍵字放到最適合的類群。", ["真菌界", "棘皮動物門", "節肢動物門", "爬蟲類"], [["菌絲", "真菌界"], ["無葉綠體", "真菌界"], ["管足", "棘皮動物門"], ["海膽", "棘皮動物門"], ["外骨骼", "節肢動物門"], ["蝦、蟹", "節肢動物門"], ["角質皮膚", "爬蟲類"], ["龜、蛇、鱷", "爬蟲類"]], "這些是常見混淆關鍵字，歸位時要看它最指向哪個類群。")
+    ];
+
+    sortQuestions.forEach(item => questions.push(item));
+
+    let selectedMode = "choice";
+    let selectedLevel = "easy";
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let hearts = 3;
+    let timeLeft = 0;
+    let timer = null;
+    let locked = false;
+    let wrongAnswers = [];
+    let retryMode = false;
+    let selectedLeft = null;
+    let matchState = null;
+    let sortState = null;
+    let featureState = null;
+    let audioCtx = null;
+
+    const els = {
+      levelLabel: document.getElementById("levelLabel"),
+      timeLabel: document.getElementById("timeLabel"),
+      timeBox: document.getElementById("timeBox"),
+      heartLabel: document.getElementById("heartLabel"),
+      scoreLabel: document.getElementById("scoreLabel"),
+      startScreen: document.getElementById("startScreen"),
+      gameScreen: document.getElementById("gameScreen"),
+      resultScreen: document.getElementById("resultScreen"),
+      modeGrid: document.getElementById("modeGrid"),
+      levelGrid: document.getElementById("levelGrid"),
+      startBtn: document.getElementById("startBtn"),
+      chapterLabel: document.getElementById("chapterLabel"),
+      countLabel: document.getElementById("countLabel"),
+      visualSlot: document.getElementById("visualSlot"),
+      questionText: document.getElementById("questionText"),
+      answerArea: document.getElementById("answerArea"),
+      feedback: document.getElementById("feedback"),
+      feedbackTitle: document.getElementById("feedbackTitle"),
+      feedbackText: document.getElementById("feedbackText"),
+      nextBtn: document.getElementById("nextBtn"),
+      quitBtn: document.getElementById("quitBtn"),
+      progressBar: document.getElementById("progressBar"),
+      resultTitle: document.getElementById("resultTitle"),
+      resultSummary: document.getElementById("resultSummary"),
+      reviewList: document.getElementById("reviewList"),
+      retryWrongBtn: document.getElementById("retryWrongBtn"),
+      restartBtn: document.getElementById("restartBtn")
+    };
+
+    function choice(chapter, difficulty, q, options, answer, explanation) {
+      return { type: "choice", chapter, difficulty, q, options, answer, explanation };
+    }
+
+    function imageQuestion(chapter, difficulty, q, visual, options, answer, explanation) {
+      return { type: "image", chapter, difficulty, q, visual, options, answer, explanation };
+    }
+
+    function matchQuestion(chapter, difficulty, q, pairs, explanation) {
+      return { type: "match", chapter, difficulty, q, pairs, explanation };
+    }
+
+    function categoryQuestion(chapter, difficulty, q, categories, items, explanation) {
+      return {
+        type: "sort",
+        chapter,
+        difficulty,
+        q,
+        categories,
+        items: items.map(([text, category]) => ({ text, category })),
+        explanation
+      };
+    }
+
+    function featureQuestion(chapter, difficulty, target, correct, distractors, explanation) {
+      return {
+        type: "feature",
+        chapter,
+        difficulty,
+        q: `請選出「${target}」的正確特徵。`,
+        target,
+        features: [
+          ...correct.map(text => ({ text, correct: true })),
+          ...distractors.map(text => ({ text, correct: false }))
+        ],
+        explanation
+      };
+    }
+
+    function shuffle(items) {
+      return [...items].sort(() => Math.random() - 0.5);
+    }
+
+    function pickQuestions(levelKey, modeKey) {
+      const level = levels[levelKey];
+      const pool = questions.filter(item => item.type === modeKey && item.difficulty <= level.maxDifficulty);
+      const preferred = questions.filter(item => item.type === modeKey && item.difficulty === level.maxDifficulty);
+      const mixed = shuffle([...preferred, ...pool]);
+      const unique = [];
+      mixed.forEach(item => {
+        if (!unique.includes(item)) unique.push(item);
+      });
+      return unique.slice(0, level.count);
+    }
+
+    function showScreen(name) {
+      [els.startScreen, els.gameScreen, els.resultScreen].forEach(screen => screen.classList.remove("active"));
+      els[name].classList.add("active");
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playTone(type) {
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const freqs = type === "good" ? [620, 820] : type === "bad" ? [240, 180] : [880, 880];
+        freqs.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type === "tick" ? "square" : "sine";
+          osc.frequency.setValueAtTime(freq, now + i * .08);
+          gain.gain.setValueAtTime(type === "tick" ? .035 : .06, now + i * .08);
+          gain.gain.exponentialRampToValueAtTime(.001, now + i * .08 + .12);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * .08);
+          osc.stop(now + i * .08 + .13);
+        });
+      } catch (error) {
+        // Browsers can block audio before a user gesture; the game still works without sound.
+      }
+    }
+
+    function flash(type) {
+      document.body.classList.remove("flash-good", "flash-bad");
+      void document.body.offsetWidth;
+      document.body.classList.add(type === "good" ? "flash-good" : "flash-bad");
+      setTimeout(() => document.body.classList.remove("flash-good", "flash-bad"), 450);
+    }
+
+    function updateStats() {
+      const level = levels[selectedLevel];
+      const modeLabel = selectedMode === "choice" ? "選擇" : selectedMode === "sort" ? "歸位" : "勾選";
+      els.levelLabel.textContent = retryMode ? `${modeLabel}錯題` : `${level.label} ${modeLabel}`;
+      els.timeLabel.textContent = timeLeft > 0 ? `${timeLeft}s` : "--";
+      els.heartLabel.textContent = hearts > 0 ? "♥".repeat(hearts) : "0";
+      els.scoreLabel.textContent = String(score);
+      els.progressBar.style.width = activeQuestions.length
+        ? `${(currentIndex / activeQuestions.length) * 100}%`
+        : "0";
+      els.timeBox.classList.toggle("time-low", timeLeft > 0 && timeLeft <= 5);
+      document.body.classList.toggle("time-alert", timeLeft > 0 && timeLeft <= 5 && !locked);
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      timeLeft = levels[selectedLevel].seconds;
+      updateStats();
+      timer = setInterval(() => {
+        timeLeft -= 1;
+        if (timeLeft > 0 && timeLeft <= 5) playTone("tick");
+        updateStats();
+        if (timeLeft <= 0) handleAnswer(-1);
+      }, 1000);
+    }
+
+    function startGame(useWrongOnly = false) {
+      ensureAudio();
+      const level = levels[selectedLevel];
+      retryMode = useWrongOnly;
+      activeQuestions = useWrongOnly ? wrongAnswers.map(item => item.question) : pickQuestions(selectedLevel, selectedMode);
+      currentIndex = 0;
+      score = 0;
+      hearts = level.hearts;
+      wrongAnswers = useWrongOnly ? [] : [];
+      showScreen("gameScreen");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      if (currentIndex >= activeQuestions.length || hearts <= 0) {
+        finishGame();
+        return;
+      }
+
+      locked = false;
+      selectedLeft = null;
+      matchState = null;
+      sortState = null;
+      featureState = null;
+      const item = activeQuestions[currentIndex];
+      els.chapterLabel.textContent = item.chapter;
+      els.countLabel.textContent = `第 ${currentIndex + 1} 題 / ${activeQuestions.length}`;
+      els.questionText.textContent = item.q;
+      els.visualSlot.innerHTML = "";
+      els.answerArea.innerHTML = "";
+      els.feedback.className = "feedback";
+      els.feedbackTitle.textContent = "";
+      els.feedbackText.textContent = "";
+      els.nextBtn.classList.add("hidden");
+
+      if (item.type === "choice") renderChoice(item);
+      if (item.type === "match") renderMatch(item);
+      if (item.type === "sort") renderSort(item);
+      if (item.type === "feature") renderFeature(item);
+
+      startTimer();
+      updateStats();
+    }
+
+    function renderVisualChoice(item) {
+      els.visualSlot.innerHTML = `<div class="visual-question"><div class="bio-visual">${visuals[item.visual]}</div><p>請先看圖形提示，再選出最符合的分類。</p></div>`;
+      renderChoice(item);
+    }
+
+    function renderChoice(item) {
+      const wrap = document.createElement("div");
+      wrap.className = "options";
+      item.currentOptions = shuffle(item.options.map((label, originalIndex) => ({ label, originalIndex })));
+      item.currentOptions.forEach((choiceItem, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = choiceItem.label;
+        btn.addEventListener("click", () => handleAnswer(index));
+        wrap.appendChild(btn);
+      });
+      els.answerArea.appendChild(wrap);
+    }
+
+    function renderMatch(item) {
+      matchState = {
+        solved: 0,
+        total: item.pairs.length,
+        pairs: new Map(item.pairs)
+      };
+      const left = shuffle(item.pairs.map(pair => pair[0]));
+      const right = shuffle(item.pairs.map(pair => pair[1]));
+      const board = document.createElement("div");
+      board.className = "match-board";
+      board.innerHTML = `
+        <div class="match-column" id="leftCol"><div class="match-title">生物類群</div></div>
+        <div class="match-column" id="rightCol"><div class="match-title">特徵或例子</div></div>
+      `;
+      els.answerArea.appendChild(board);
+      const leftCol = board.querySelector("#leftCol");
+      const rightCol = board.querySelector("#rightCol");
+
+      left.forEach(label => {
+        const btn = document.createElement("button");
+        btn.className = "match-card";
+        btn.textContent = label;
+        btn.dataset.side = "left";
+        btn.dataset.value = label;
+        btn.addEventListener("click", () => selectMatch(btn));
+        leftCol.appendChild(btn);
+      });
+
+      right.forEach(label => {
+        const btn = document.createElement("button");
+        btn.className = "match-card";
+        btn.textContent = label;
+        btn.dataset.side = "right";
+        btn.dataset.value = label;
+        btn.addEventListener("click", () => selectMatch(btn));
+        rightCol.appendChild(btn);
+      });
+    }
+
+    function renderFeature(item) {
+      featureState = {
+        selected: new Set(),
+        rendered: shuffle(item.features.map((feature, originalIndex) => ({ ...feature, originalIndex })))
+      };
+      const wrap = document.createElement("div");
+      wrap.className = "feature-grid";
+      featureState.rendered.forEach((feature, index) => {
+        const btn = document.createElement("button");
+        btn.className = "feature-card";
+        btn.textContent = feature.text;
+        btn.dataset.index = String(index);
+        btn.addEventListener("click", () => {
+          if (locked) return;
+          if (featureState.selected.has(index)) {
+            featureState.selected.delete(index);
+            btn.classList.remove("selected");
+          } else {
+            featureState.selected.add(index);
+            btn.classList.add("selected");
+          }
+        });
+        wrap.appendChild(btn);
+      });
+      els.answerArea.appendChild(wrap);
+
+      const submit = document.createElement("button");
+      submit.className = "primary";
+      submit.textContent = "提交勾選";
+      submit.addEventListener("click", () => handleFeatureSubmit(false));
+      els.answerArea.appendChild(submit);
+    }
+
+    function renderSort(item) {
+      sortState = {
+        selectedIndex: null,
+        rendered: shuffle(item.items.map((sortItem, originalIndex) => ({ ...sortItem, originalIndex }))),
+        placements: new Map()
+      };
+      const board = document.createElement("div");
+      board.className = "sort-board";
+
+      const zones = document.createElement("div");
+      zones.className = "sort-zones";
+      item.categories.forEach(category => {
+        const zone = document.createElement("button");
+        zone.className = "sort-zone";
+        zone.dataset.category = category;
+        zone.innerHTML = `<strong>${category}</strong><div class="sort-drop-list"></div>`;
+        zone.addEventListener("click", () => placeSortCard(zone));
+        zones.appendChild(zone);
+      });
+
+      const items = document.createElement("div");
+      items.className = "sort-items";
+      sortState.rendered.forEach((sortItem, index) => {
+        const btn = document.createElement("button");
+        btn.className = "sort-card";
+        btn.textContent = sortItem.text;
+        btn.dataset.index = String(index);
+        btn.addEventListener("click", () => {
+          if (locked || btn.classList.contains("done")) return;
+          sortState.selectedIndex = index;
+          document.querySelectorAll(".sort-card").forEach(card => card.classList.remove("selected"));
+          btn.classList.add("selected");
+        });
+        items.appendChild(btn);
+      });
+
+      board.appendChild(zones);
+      board.appendChild(items);
+      els.answerArea.appendChild(board);
+
+      const submit = document.createElement("button");
+      submit.className = "primary";
+      submit.textContent = "提交分類";
+      submit.addEventListener("click", () => handleSortSubmit(false));
+      els.answerArea.appendChild(submit);
+    }
+
+    function placeSortCard(zone) {
+      if (locked || sortState.selectedIndex === null) return;
+      const index = sortState.selectedIndex;
+      const sortItem = sortState.rendered[index];
+      const card = els.answerArea.querySelector(`.sort-card[data-index="${index}"]`);
+      if (!card || card.classList.contains("done")) return;
+
+      const pill = document.createElement("div");
+      pill.className = "sort-pill";
+      pill.textContent = sortItem.text;
+      pill.dataset.index = String(index);
+      pill.dataset.placedCategory = zone.dataset.category;
+      zone.querySelector(".sort-drop-list").appendChild(pill);
+      sortState.placements.set(index, zone.dataset.category);
+      card.classList.add("done");
+      card.classList.remove("selected");
+      card.disabled = true;
+      sortState.selectedIndex = null;
+      updateStats();
+    }
+
+    function handleSortSubmit(timedOut) {
+      if (locked) return;
+      locked = true;
+      clearInterval(timer);
+      const item = activeQuestions[currentIndex];
+      const pills = [...els.answerArea.querySelectorAll(".sort-pill")];
+      let wrongCount = 0;
+      let missedCount = 0;
+
+      sortState.rendered.forEach((sortItem, index) => {
+        const placedCategory = sortState.placements.get(index);
+        if (!placedCategory) {
+          missedCount += 1;
+          return;
+        }
+        const pill = pills.find(node => Number(node.dataset.index) === index);
+        if (placedCategory === sortItem.category) {
+          pill?.classList.add("correct");
+        } else {
+          wrongCount += 1;
+          pill?.classList.add("wrong");
+        }
+      });
+
+      const isCorrect = !timedOut && wrongCount === 0 && missedCount === 0;
+      if (isCorrect) {
+        score += 10 + Math.max(0, timeLeft);
+        els.feedback.className = "feedback good show";
+        els.feedbackTitle.textContent = "全部歸位正確，分類很清楚。";
+        els.feedbackText.textContent = item.explanation;
+        playTone("good");
+        flash("good");
+      } else {
+        hearts -= 1;
+        const correction = item.items.map(sortItem => `${sortItem.text}→${sortItem.category}`).join("；");
+        els.feedback.className = "feedback bad show";
+        els.feedbackTitle.textContent = timedOut ? "時間到，但現在補起來。" : encouragements[Math.floor(Math.random() * encouragements.length)];
+        els.feedbackText.textContent = `放錯 ${wrongCount} 張，未放 ${missedCount} 張。正確歸位：${correction}。${item.explanation}`;
+        wrongAnswers.push({
+          question: item,
+          selected: timedOut ? "時間到未完成分類" : `放錯 ${wrongCount} 張，未放 ${missedCount} 張`
+        });
+        playTone("bad");
+        flash("bad");
+      }
+      els.nextBtn.classList.remove("hidden");
+      updateStats();
+    }
+
+    function handleFeatureSubmit(timedOut) {
+      if (locked) return;
+      locked = true;
+      clearInterval(timer);
+      const item = activeQuestions[currentIndex];
+      const buttons = [...els.answerArea.querySelectorAll(".feature-card")];
+      let hasWrongPick = false;
+      let hasMissed = false;
+      const pickedLabels = [];
+
+      featureState.rendered.forEach((feature, index) => {
+        const selected = featureState.selected.has(index);
+        const btn = buttons[index];
+        btn.disabled = true;
+        if (selected) pickedLabels.push(feature.text);
+        if (feature.correct && selected) btn.classList.add("correct");
+        if (!feature.correct && selected) {
+          hasWrongPick = true;
+          btn.classList.add("wrong");
+        }
+        if (feature.correct && !selected) {
+          hasMissed = true;
+          btn.classList.add("missed");
+        }
+      });
+
+      const isCorrect = !timedOut && !hasWrongPick && !hasMissed;
+      if (isCorrect) {
+        score += 10 + Math.max(0, timeLeft);
+        els.feedback.className = "feedback good show";
+        els.feedbackTitle.textContent = "選得很準，這組特徵抓到了。";
+        els.feedbackText.textContent = item.explanation;
+        playTone("good");
+        flash("good");
+      } else {
+        hearts -= 1;
+        const correctLabels = item.features.filter(feature => feature.correct).map(feature => feature.text).join("、");
+        const encouragement = timedOut ? "時間到，但現在補起來。" : encouragements[Math.floor(Math.random() * encouragements.length)];
+        els.feedback.className = "feedback bad show";
+        els.feedbackTitle.textContent = encouragement;
+        els.feedbackText.textContent = `正確特徵：${correctLabels}。${item.explanation}`;
+        wrongAnswers.push({
+          question: item,
+          selected: pickedLabels.length ? pickedLabels.join("、") : "未勾選"
+        });
+        playTone("bad");
+        flash("bad");
+      }
+
+      els.nextBtn.classList.remove("hidden");
+      updateStats();
+    }
+
+    function selectMatch(btn) {
+      if (locked || btn.classList.contains("done")) return;
+      if (btn.dataset.side === "left") {
+        document.querySelectorAll(".match-card[data-side='left']").forEach(card => card.classList.remove("selected"));
+        selectedLeft = btn;
+        btn.classList.add("selected");
+        return;
+      }
+      if (!selectedLeft) return;
+
+      const expected = matchState.pairs.get(selectedLeft.dataset.value);
+      if (expected === btn.dataset.value) {
+        selectedLeft.classList.add("correct", "done");
+        btn.classList.add("correct", "done");
+        selectedLeft.classList.remove("selected");
+        selectedLeft.disabled = true;
+        btn.disabled = true;
+        selectedLeft = null;
+        matchState.solved += 1;
+        score += 8;
+        playTone("good");
+        if (matchState.solved === matchState.total) handleMatchComplete(true);
+      } else {
+        selectedLeft.classList.add("wrong");
+        btn.classList.add("wrong");
+        playTone("bad");
+        setTimeout(() => {
+          selectedLeft?.classList.remove("wrong", "selected");
+          btn.classList.remove("wrong");
+          selectedLeft = null;
+        }, 420);
+      }
+      updateStats();
+    }
+
+    function handleMatchComplete(isCorrect) {
+      if (locked) return;
+      locked = true;
+      clearInterval(timer);
+      const item = activeQuestions[currentIndex];
+      score += 10 + Math.max(0, timeLeft);
+      els.feedback.className = "feedback good show";
+      els.feedbackTitle.textContent = "配對完成，這組概念更清楚了。";
+      els.feedbackText.textContent = item.explanation;
+      els.nextBtn.classList.remove("hidden");
+      playTone("good");
+      flash("good");
+      updateStats();
+    }
+
+    function handleAnswer(selectedIndex) {
+      if (locked) return;
+      locked = true;
+      clearInterval(timer);
+
+      const item = activeQuestions[currentIndex];
+      if (item.type === "match") {
+        hearts -= 1;
+        wrongAnswers.push({ question: item, selected: "未完成配對" });
+        els.feedback.className = "feedback bad show";
+        els.feedbackTitle.textContent = "時間到，但現在補起來。";
+        els.feedbackText.textContent = item.explanation;
+        els.nextBtn.classList.remove("hidden");
+        playTone("bad");
+        flash("bad");
+        updateStats();
+        return;
+      }
+
+      if (item.type === "sort") {
+        locked = false;
+        handleSortSubmit(true);
+        return;
+      }
+
+      if (item.type === "feature") {
+        locked = false;
+        handleFeatureSubmit(true);
+        return;
+      }
+
+      const buttons = [...els.answerArea.querySelectorAll(".option")];
+      const renderedOptions = item.currentOptions || item.options.map((label, originalIndex) => ({ label, originalIndex }));
+      const selectedChoice = selectedIndex === -1 ? null : renderedOptions[selectedIndex];
+      const isCorrect = selectedChoice?.originalIndex === item.answer;
+      buttons.forEach((btn, index) => {
+        btn.disabled = true;
+        if (renderedOptions[index]?.originalIndex === item.answer) btn.classList.add("correct");
+        if (index === selectedIndex && !isCorrect) btn.classList.add("wrong");
+      });
+
+      if (isCorrect) {
+        score += 10 + Math.max(0, timeLeft);
+        els.feedback.className = "feedback good show";
+        els.feedbackTitle.textContent = "答對了，這題穩住了。";
+        els.feedbackText.textContent = item.explanation;
+        playTone("good");
+        flash("good");
+      } else {
+        hearts -= 1;
+        const encouragement = encouragements[Math.floor(Math.random() * encouragements.length)];
+        els.feedback.className = "feedback bad show";
+        els.feedbackTitle.textContent = selectedIndex === -1 ? "時間到，但現在補起來。" : encouragement;
+        els.feedbackText.textContent = `正確答案：${item.options[item.answer]}。${item.explanation}`;
+        wrongAnswers.push({
+          question: item,
+          selected: selectedIndex === -1 ? "未作答" : selectedChoice.label
+        });
+        playTone("bad");
+        flash("bad");
+      }
+
+      els.nextBtn.classList.remove("hidden");
+      updateStats();
+    }
+
+    function nextQuestion() {
+      currentIndex += 1;
+      renderQuestion();
+    }
+
+    function finishGame() {
+      clearInterval(timer);
+      document.body.classList.remove("time-alert");
+      showScreen("resultScreen");
+      els.progressBar.style.width = "100%";
+      const total = activeQuestions.length;
+      const correct = total - wrongAnswers.length;
+      const level = levels[selectedLevel];
+
+      if (hearts <= 0) {
+        els.resultTitle.textContent = "生命用完，先把錯點補起來";
+      } else if (wrongAnswers.length === 0) {
+        els.resultTitle.textContent = "全對，這一輪很穩";
+      } else {
+        els.resultTitle.textContent = "完成一輪，錯題已整理好";
+      }
+
+      els.resultSummary.textContent = `${level.label}完成：答對 ${correct} / ${total} 題，分數 ${score}。下面這些線索最值得再挑戰一次。`;
+      els.retryWrongBtn.classList.toggle("hidden", wrongAnswers.length === 0);
+      renderReview();
+      updateStats();
+    }
+
+    function renderReview() {
+      els.reviewList.innerHTML = "";
+      if (wrongAnswers.length === 0) {
+        const div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = "<strong>沒有錯題</strong><span class=\"muted\">可以挑戰更高級，或重新來一輪加強速度。</span>";
+        els.reviewList.appendChild(div);
+        return;
+      }
+
+      wrongAnswers.forEach((entry, index) => {
+        const div = document.createElement("div");
+        div.className = "review-item";
+        const correct = entry.question.type === "match"
+          ? "完成全部正確配對"
+          : entry.question.type === "sort"
+            ? "把所有卡片放入正確分類框"
+          : entry.question.type === "feature"
+            ? entry.question.features.filter(feature => feature.correct).map(feature => feature.text).join("、")
+            : entry.question.options[entry.question.answer];
+        div.innerHTML = `
+          <strong>${index + 1}. ${entry.question.q}</strong>
+          <div class="muted">你的答案：${entry.selected}</div>
+          <div>正確答案：${correct}</div>
+          <p>${entry.question.explanation}</p>
+        `;
+        els.reviewList.appendChild(div);
+      });
+    }
+
+    els.levelGrid.addEventListener("click", event => {
+      const card = event.target.closest(".level-card");
+      if (!card) return;
+      selectedLevel = card.dataset.level;
+      document.querySelectorAll(".level-card").forEach(item => item.classList.remove("selected"));
+      card.classList.add("selected");
+      updateStats();
+    });
+
+    els.modeGrid.addEventListener("click", event => {
+      const card = event.target.closest(".practice-card");
+      if (!card) return;
+      selectedMode = card.dataset.mode;
+      document.querySelectorAll(".practice-card").forEach(item => item.classList.remove("selected"));
+      card.classList.add("selected");
+      updateStats();
+    });
+
+    els.startBtn.addEventListener("click", () => startGame(false));
+    els.nextBtn.addEventListener("click", nextQuestion);
+    els.quitBtn.addEventListener("click", () => {
+      clearInterval(timer);
+      document.body.classList.remove("time-alert");
+      retryMode = false;
+      showScreen("startScreen");
+      timeLeft = 0;
+      updateStats();
+    });
+    els.restartBtn.addEventListener("click", () => {
+      retryMode = false;
+      showScreen("startScreen");
+      timeLeft = 0;
+      updateStats();
+    });
+    els.retryWrongBtn.addEventListener("click", () => startGame(true));
+
+    updateStats();
+  </script>
+</body>
+</html>
